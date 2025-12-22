@@ -33,6 +33,9 @@ Quietly create an RSA private key in PKCS#8 format with
 
 and write it in PEM format to the standard output.
 
+\`cosign\` only imports RSA private keys with 2048 or more bits (tested with
+\`cosign\` version 3.0.3).
+
 Options:
 
 \`-?\` -- Write this usage message to the standard output.
