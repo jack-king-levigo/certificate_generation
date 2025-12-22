@@ -1,0 +1,102 @@
+#!/bin/sh -eu
+
+_echo_stdin(){
+	local _line;
+
+	while IFS='' read -r _line;
+	do
+		echo "${_line}";
+	done;
+
+	return 0;
+}
+
+_usage(){
+
+	_echo_stdin <<\
+_______________________________________________________________________________
+Usage:
+
+    ${_NAME} [«count»] [-?]
+
+Quietly create a password-less RSA private key with 2 primes and \`«count»\`
+(default: 4096) bits, and write it to the standard output.
+
+Options:
+
+\`-?\` -- Write this usage message to the standard output.
+_______________________________________________________________________________
+
+	return 0;
+}
+
+_string_is_a_natural_number(){
+
+	local _STRING;
+
+	_STRING="${1}";
+
+	case "${_STRING}" in
+		("")       return 1;;
+		(*[!0-9]*) return 1;;
+		(0?*)      return 1;;
+	esac;
+
+	return 0;
+}
+
+_main(){
+
+	local _NAME="${0##*/}";
+	local _ARGC=1;
+
+	local _arg;
+
+	# If the caller wants help then write the usage message to the standard
+	# output, and return success.
+
+	for _arg in "${@}";
+	do
+		if test "${_arg}" = "-?";
+		then
+			_usage;
+			return 0;
+		fi;
+	done;
+
+	# If the caller calls the command with an invalid number of arguments then
+	# write the usage message to the standard error, and return failure.
+
+	if test ${#} -gt $((_ARGC));
+	then
+		echo "Command \`${_NAME}\` takes ${_ARGC} or less arguments." >&2;
+		_usage >&2;
+		return 1;
+	fi;
+
+	# Read the arguments.
+
+	local _COUNT="${1-4096}";
+
+	# If the caller calls the command with an invalid argument then write the
+	# usage message to the standard error, and return failure.
+
+	if ! _string_is_a_natural_number "${_COUNT}";
+	then
+		echo "‘${_COUNT}’ is not a natural number." >&2;
+		_usage >&2;
+		return 1;
+	fi;
+
+	# Create the key, write it to the standard output, and return success.
+
+	openssl genpkey\
+		-algorithm rsa\
+		-pkeyopt bits:$((_COUNT))\
+		-quiet\
+		-outform pem;
+
+	return 0;
+}
+
+_main "${@}";
