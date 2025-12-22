@@ -15,7 +15,8 @@ _usage(){
 
 	_echo_stdin <<\
 _______________________________________________________________________________
-Usage:
+Usage
+-----
 
     ${_NAME} [«size»] [-?]
 
@@ -33,12 +34,18 @@ and write it in PEM format to the standard output.
 
 The valid field sizes are 192, 224, 256, 384 and 521.
 
-\`cosign\` only imports ECDSA private keys with field sizes 256, 384 and 521
-(tested with \`cosign\` version 3.0.3).
-
-Options:
+Options
+-------
 
 \`-?\` -- Write this usage message to the standard output.
+
+Notes
+-----
+
+\`cosign\` version 2.5.0 cannot import these keys.
+
+\`cosign\` version 3.0.3 can import these keys, but only with field sizes 256,
+384 and 521.
 _______________________________________________________________________________
 
 	return 0;

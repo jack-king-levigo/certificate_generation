@@ -15,7 +15,8 @@ _usage(){
 
 	_echo_stdin <<\
 _______________________________________________________________________________
-Usage:
+Usage
+-----
 
     ${_NAME} [«count»] [-?]
 
@@ -33,12 +34,18 @@ Quietly create an RSA private key in PKCS#8 format with
 
 and write it in PEM format to the standard output.
 
-\`cosign\` only imports RSA private keys with 2048 or more bits (tested with
-\`cosign\` version 3.0.3).
-
-Options:
+Options
+-------
 
 \`-?\` -- Write this usage message to the standard output.
+
+Notes
+-----
+
+\`cosign\` version 2.5.0 cannot import these keys.
+
+\`cosign\` version 3.0.3 can import these keys, but only with 2048 or more
+bits.
 _______________________________________________________________________________
 
 	return 0;
