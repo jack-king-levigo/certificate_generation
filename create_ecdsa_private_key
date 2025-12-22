@@ -1,0 +1,118 @@
+#!/bin/sh -eu
+
+_echo_stdin(){
+	local _line;
+
+	while IFS='' read -r _line;
+	do
+		echo "${_line}";
+	done;
+
+	return 0;
+}
+
+_usage(){
+
+	_echo_stdin <<\
+_______________________________________________________________________________
+Usage:
+
+    ${_NAME} [«size»] [-?]
+
+Quietly create an ECDSA private key with
+
+*   a NIST prime-curve elliptic function,
+
+*   field size \`«size»\` (default: 521),
+
+*   no encryption, and
+
+*   no password;
+
+and write it in PEM format to the standard output.
+
+The valid field sizes are 192, 224, 256, 384 and 521.
+
+\`cosign\` only imports ECDSA private keys with field sizes 256, 384 and 521
+(tested with \`cosign\` version 3.0.3).
+
+Options:
+
+\`-?\` -- Write this usage message to the standard output.
+_______________________________________________________________________________
+
+	return 0;
+}
+
+_string_is_a_valid_field_size(){
+
+	local _STRING;
+
+	_STRING="${1}";
+
+	case "${_STRING}" in
+		("192") return 0;;
+		("224") return 0;;
+		("256") return 0;;
+		("384") return 0;;
+		("521") return 0;;
+	esac;
+
+	return 1;
+}
+
+_main(){
+
+	local _NAME="${0##*/}";
+	local _ARGC=1;
+
+	local _arg;
+
+	# If the caller wants help then write the usage message to the standard
+	# output, and return success.
+
+	for _arg in "${@}";
+	do
+		if test "${_arg}" = "-?";
+		then
+			_usage;
+			return 0;
+		fi;
+	done;
+
+	# If the caller calls the command with an invalid number of arguments then
+	# write the usage message to the standard error, and return failure.
+
+	if test ${#} -gt $((_ARGC));
+	then
+		echo "Command \`${_NAME}\` takes ${_ARGC} or less arguments." >&2;
+		_usage >&2;
+		return 1;
+	fi;
+
+	# Read the arguments.
+
+	local _SIZE="${1-521}";
+
+	# If the caller calls the command with an invalid argument then write the
+	# usage message to the standard error, and return failure.
+
+	if ! _string_is_a_valid_field_size "${_SIZE}";
+	then
+		echo "‘${_SIZE}’ is not a valid field size." >&2;
+		_usage >&2;
+		return 1;
+	fi;
+
+	# Create the key, write it to the standard output, and return success.
+
+	openssl genpkey\
+		-algorithm ec\
+		-pkeyopt "ec_paramgen_curve:P-${_SIZE}"\
+		-quiet\
+		-outform pem;
+
+	return 0;
+}
+
+_main "${@}";
