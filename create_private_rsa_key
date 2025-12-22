@@ -19,9 +19,9 @@ Usage:
 
     ${_NAME} [«count»] [-?]
 
-Quietly create an unencrypted RSA private key with 2 primes, \`«count»\`
-(default: 4096) bits, and no password, and write it in PEM format to the
-standard output.
+Quietly create an unencrypted RSA private key with 2 primes, public exponent
+65537, \`«count»\` (default: 4096) bits, and no password, and write it in PEM
+format to the standard output.
 
 Options:
 
