@@ -11,16 +11,36 @@ _echo_stdin(){
 	return 0;
 }
 
-_usage(){
+_short_usage(){
 
 	_echo_stdin <<\
 _______________________________________________________________________________
 Usage
 -----
 
-    ${_NAME} [«count»] [-?]
+    ${_NAME} [«count»]
 
-Quietly create an RSA private key in PKCS#8 format with
+Quietly create an RSA private key in PKCS#8 format with \`«count»\` (default:
+4096) bits, and write it in PEM format to the standard output.
+
+    ${_NAME} … -? …
+
+Write a usage message to the standard output.
+_______________________________________________________________________________
+
+	return 0;
+}
+
+_long_usage(){
+
+	_echo_stdin <<\
+_______________________________________________________________________________
+$(_short_usage)
+
+Notes
+-----
+
+The key has
 
 *   2 primes,
 
@@ -30,23 +50,21 @@ Quietly create an RSA private key in PKCS#8 format with
 
 *   no encryption, and
 
-*   no password;
-
-and write it in PEM format to the standard output.
-
-Options
--------
-
-\`-?\` -- Write this usage message to the standard output.
-
-Notes
------
+*   no password.
 
 \`cosign\` version 2.5.0 cannot import these keys.
 
 \`cosign\` version 3.0.3 can import these keys, but only with 2048 or more
 bits.
 _______________________________________________________________________________
+
+	return 0;
+}
+
+_error_message(){
+
+	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
+	_short_usage >&2;
 
 	return 0;
 }
@@ -71,41 +89,33 @@ _main(){
 	local _NAME="${0##*/}";
 	local _ARGC=1;
 
-	local _arg;
+	# Before anything else, if the caller asks for help then write a long usage
+	# message to the standard output, and return success.
 
-	# If the caller wants help then write the usage message to the standard
-	# output, and return success.
+	local _arg;
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_usage;
+			_long_usage;
 			return 0;
 		fi;
 	done;
 
-	# If the caller calls the command with an invalid number of arguments then
-	# write the usage message to the standard error, and return failure.
+	# Parse and validate the command-line arguments.
 
 	if test ${#} -gt $((_ARGC));
 	then
-		echo "Command \`${_NAME}\` takes ${_ARGC} or less arguments." >&2;
-		_usage >&2;
+		_error_message "The command \`${_NAME}\` requires ${_ARGC} or fewer arguments.";
 		return 1;
 	fi;
 
-	# Read the arguments.
-
 	local _COUNT="${1-4096}";
-
-	# If the caller calls the command with an invalid argument then write the
-	# usage message to the standard error, and return failure.
 
 	if ! _string_is_a_natural_number "${_COUNT}";
 	then
-		echo "‘${_COUNT}’ is not a natural number." >&2;
-		_usage >&2;
+		_error_message "The argument \`${_COUNT}\` is not valid.";
 		return 1;
 	fi;
 

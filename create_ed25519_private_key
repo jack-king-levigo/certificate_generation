@@ -11,30 +11,40 @@ _echo_stdin(){
 	return 0;
 }
 
-_usage(){
+_short_usage(){
 
 	_echo_stdin <<\
 _______________________________________________________________________________
 Usage
 -----
 
-    ${_NAME} [-?]
+    ${_NAME}
 
-Quietly create an ED25519 private key with
+Quietly create an ED25519 private key, and write it in PEM format to the
+standard output.
 
-*   no encryption, and
+    ${_NAME} … -? …
 
-*   no password;
+Write a usage message to the standard output.
+_______________________________________________________________________________
 
-and write it in PEM format to the standard output.
+	return 0;
+}
 
-Options
--------
+_long_usage(){
 
-\`-?\` -- Write this usage message to the standard output.
+	_echo_stdin <<\
+_______________________________________________________________________________
+$(_short_usage)
 
 Notes
 -----
+
+The key has
+
+*   no encryption, and
+
+*   no password.
 
 \`cosign\` version 2.5.0 can import these keys.
 
@@ -44,32 +54,38 @@ _______________________________________________________________________________
 	return 0;
 }
 
+_error_message(){
+
+	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
+	_short_usage >&2;
+
+	return 0;
+}
+
 _main(){
 
 	local _NAME="${0##*/}";
 	local _ARGC=0;
 
-	local _arg;
+	# Before anything else, if the caller asks for help then write a long usage
+	# message to the standard output, and return success.
 
-	# If the caller wants help then write the usage message to the standard
-	# output, and return success.
+	local _arg;
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_usage;
+			_long_usage;
 			return 0;
 		fi;
 	done;
 
-	# If the caller calls the command with an invalid number of arguments then
-	# write the usage message to the standard error, and return failure.
+	# Parse and validate the command-line arguments.
 
 	if test ${#} -ne $((_ARGC));
 	then
-		echo "Command \`${_NAME}\` takes ${_ARGC} arguments." >&2;
-		_usage >&2;
+		_error_message "The command \`${_NAME}\` requires ${_ARGC} arguments.";
 		return 1;
 	fi;
 

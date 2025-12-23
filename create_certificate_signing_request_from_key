@@ -108,10 +108,10 @@ _main(){
 	local _NAME="${0##*/}";
 	local _ARGC=2;
 
-	local _arg;
-
-	# Before anything else, if the caller ask for help then write a long usage
+	# Before anything else, if the caller asks for help then write a long usage
 	# message to the standard output, and return success.
+
+	local _arg;
 
 	for _arg in "${@}";
 	do
@@ -164,8 +164,7 @@ _main(){
 	local _KEY_PATH="${1}";
 	local _SUBJECT_ALT_NAME="${2}";
 
-	# Create the certificate signing request, write it to the standard output,
-	# and return success.
+	# Create the request, write it to the standard output, and return success.
 
 	local _BASIC_CONSTRAINT;
 	local _KEY_USAGE;
