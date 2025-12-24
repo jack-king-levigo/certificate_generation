@@ -1,0 +1,214 @@
+#!/bin/sh -eu
+
+_echo_stdin(){
+	local _line;
+
+	while IFS='' read -r _line;
+	do
+		echo "${_line}";
+	done;
+
+	return 0;
+}
+
+_short_usage(){
+
+	_echo_stdin <<\
+_______________________________________________________________________________
+Usage
+-----
+
+    ${_NAME} [-s «san»] «key» «length»
+
+Quietly create a *root* certificate for the key at the path \`«key»\` with path
+length \`«length»\`, and write it in PEM format to the standard output.
+
+    ${_NAME} [-s «san»] «key» «length» «ca_key» «ca_cert»
+
+Quietly create an *intermediate* certificate for the key at the path \`«key»\`
+with path length \`«length»\` issued by the CA key and certificate \`«ca_key»\`
+and \`«ca_cert»\`, and write it in PEM format to the standard output.
+
+    ${_NAME} [-s «san»] «key» «ca_key» «ca_cert»
+
+Quietly create a *leaf* or *end-entity* certificate for the key at the path
+\`«key»\` issued by the CA key and certificate \`«ca_key»\` and \`«ca_cert»\`,
+and write it in PEM format to the standard output.
+
+    ${_NAME} … -? …
+
+Write a usage message to the standard output.
+
+Options
+-------
+
+*   \`-s «san»\`
+
+    Give the certicate the subject alternative name \`«san»\`.
+_______________________________________________________________________________
+
+	return 0;
+}
+
+_long_usage(){
+
+	_echo_stdin <<\
+_______________________________________________________________________________
+$(_short_usage)
+
+Notes
+-----
+
+The certificate has the following x509v3 extensions:
+
+*   The subject key identifier is \`hash\`, and
+
+*   the extended key usage is \`critical, codeSigning\`.
+
+If the certificate is a root or intermediate certificate then
+
+*   The basic constraints are
+
+        critical, CA:true, pathlen:«length»
+
+*   and the key usages are
+
+        critical, keyCertSign, cRLSign
+
+If the certificate is a leaf certificate then
+
+*   The basic constraint is
+
+        critical, CA:false
+
+*   and the key usage is
+
+        critical, digitalSignature
+
+If the option \`-s «san»\` is used then
+
+*   The subject alternative name is \`«san»\`.
+_______________________________________________________________________________
+
+	return 0;
+}
+
+_error_message(){
+
+	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
+	_short_usage >&2;
+
+	return 0;
+}
+
+_string_is_a_natural_number(){
+
+	local _STRING;
+
+	_STRING="${1}";
+
+	case "${_STRING}" in
+		("")       return 1;;
+		(*[!0-9]*) return 1;;
+		(0?*)      return 1;;
+	esac;
+
+	return 0;
+}
+
+_main(){
+
+	local _NAME="${0##*/}";
+
+	# Before anything else, if the caller asks for help then write a long usage
+	# message to the standard output, and return success.
+
+	local _arg;
+
+	for _arg in "${@}";
+	do
+		if test "${_arg}" = "-?";
+		then
+			_long_usage;
+			return 0;
+		fi;
+	done;
+
+	return 0;
+
+	# Parse and validate the command-line options.
+
+	local OPTARG;
+	local OPTION;
+	local OPTIND=1;
+
+	local _LENGTH;
+
+	while getopts ":p:" OPTION;
+	do
+		case "${OPTION}" in
+			("p")
+				if ! _string_is_a_natural_number "${OPTARG}";
+				then
+					_error_message "The option \`-${OPTION} ${OPTARG}\` is not valid."
+					return 1;
+				fi;
+				_LENGTH="${OPTARG}";
+				shift 2;
+			;;
+			("?")
+				_error_message "The option \`-${OPTARG}\` is not valid.";
+				return 1;
+			;;
+			(":")
+				_error_message "The option \`-${OPTARG}\` requires a value."
+				return 1;
+			;;
+		esac;
+	done;
+
+	# Parse and validate the command-line arguments.
+
+	local _ARGC=2;
+
+	if test ${#} -ne $((_ARGC));
+	then
+		_error_message "The command \`${_NAME}\` requires ${_ARGC} arguments.";
+		return 1;
+	fi;
+
+	local _KEY_PATH="${1}";
+	local _SUBJECT_ALT_NAME="${2}";
+
+	# Create the request, write it to the standard output, and return success.
+
+	local _BASIC_CONSTRAINT;
+	local _KEY_USAGE;
+
+	if test "${_LENGTH-}"
+	then
+		_BASIC_CONSTRAINT="CA:true, pathlen:${_LENGTH}";
+		_KEY_USAGE="keyCertSign, cRLSign";
+	else
+		_BASIC_CONSTRAINT="CA:false";
+		_KEY_USAGE="digitalSignature";
+	fi;
+
+	openssl req\
+		-sha256\
+		-noenc\
+		-utf8\
+		-new\
+		-key "${_KEY_PATH}"\
+		-addext "subjectAltName = ${_SUBJECT_ALT_NAME}"\
+		-addext "subjectKeyIdentifier = hash"\
+		-addext "basicConstraints = critical, ${_BASIC_CONSTRAINT}"\
+		-addext "keyUsage = critical, ${_KEY_USAGE}"\
+		-addext "extendedKeyUsage = critical, codeSigning"\
+		-quiet\
+		-outform pem;
+
+	return 0;
+}
+
+_main "${@}";
