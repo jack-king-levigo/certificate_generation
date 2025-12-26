@@ -14,28 +14,28 @@ _echo_stdin(){
 _short_usage(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 Usage
 -----
 
-    ${_NAME} [-s «san»] «key» «length»
+    ${NAME} [-s «san»] «key» «length»
 
 Quietly create a *root* certificate for the key at the path \`«key»\` with path
 length \`«length»\`, and write it in PEM format to the standard output.
 
-    ${_NAME} [-s «san»] «key» «length» «ca_key» «ca_cert»
+    ${NAME} [-s «san»] «key» «length» «ca_key» «ca_cert»
 
 Quietly create an *intermediate* certificate for the key at the path \`«key»\`
 with path length \`«length»\` issued by the CA key and certificate \`«ca_key»\`
 and \`«ca_cert»\`, and write it in PEM format to the standard output.
 
-    ${_NAME} [-s «san»] «key» «ca_key» «ca_cert»
+    ${NAME} [-s «san»] «key» «ca_key» «ca_cert»
 
 Quietly create a *leaf* or *end-entity* certificate for the key at the path
 \`«key»\` issued by the CA key and certificate \`«ca_key»\` and \`«ca_cert»\`,
 and write it in PEM format to the standard output.
 
-    ${_NAME} … -? …
+    ${NAME} … -? …
 
 Write a usage message to the standard output.
 
@@ -45,7 +45,7 @@ Options
 *   \`-s «san»\`
 
     Give the certicate the subject alternative name \`«san»\`.
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
@@ -53,7 +53,7 @@ _______________________________________________________________________________
 _long_usage(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 $(_short_usage)
 
 Notes
@@ -88,12 +88,25 @@ If the certificate is a leaf certificate then
 If the option \`-s «san»\` is used then
 
 *   The subject alternative name is \`«san»\`.
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
 _error_message(){
+
+	_echo_stdin >&2 <<\
+───────────────────────────────────────────────────────────────────────────────
+Error
+-----
+
+The call
+
+    ${CALL}
+
+is not valid.
+
+───────────────────────────────────────────────────────────────────────────────
 
 	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
 	_short_usage >&2;
@@ -114,11 +127,15 @@ _string_is_a_natural_number(){
 	esac;
 
 	return 0;
+
 }
 
 _main(){
 
-	local _NAME="${0##*/}";
+	# Set global variables.
+
+	local NAME="${0##*/}";
+	local CALL="${NAME} ${*}";
 
 	# Before anything else, if the caller asks for help then write a long usage
 	# message to the standard output, and return success.
@@ -134,34 +151,27 @@ _main(){
 		fi;
 	done;
 
-	return 0;
-
 	# Parse and validate the command-line options.
 
 	local OPTARG;
 	local OPTION;
 	local OPTIND=1;
 
-	local _LENGTH;
+	local _SAN;
 
-	while getopts ":p:" OPTION;
+	while getopts ":s:" OPTION;
 	do
 		case "${OPTION}" in
-			("p")
-				if ! _string_is_a_natural_number "${OPTARG}";
-				then
-					_error_message "The option \`-${OPTION} ${OPTARG}\` is not valid."
-					return 1;
-				fi;
-				_LENGTH="${OPTARG}";
+			("s")
+				_SAN="${OPTARG}";
 				shift 2;
 			;;
 			("?")
-				_error_message "The option \`-${OPTARG}\` is not valid.";
+				_error_message "\`-${OPTARG}\` is not a valid command-line option.";
 				return 1;
 			;;
 			(":")
-				_error_message "The option \`-${OPTARG}\` requires a value."
+				_error_message "\`-${OPTARG}\` is a command-line option that requires a value."
 				return 1;
 			;;
 		esac;
@@ -169,16 +179,68 @@ _main(){
 
 	# Parse and validate the command-line arguments.
 
-	local _ARGC=2;
+	local _CA; # The certificate is a CA certificate.
+	local _SS; # The certificate is a self-signed certificate.
 
-	if test ${#} -ne $((_ARGC));
+	local _KEY;
+	local _LENGTH;
+	local _CA_KEY;
+	local _CA_CERT;
+
+	case ${#} in
+		(2) # The certificate is a root certificate.
+			_CA=true;
+			_SS=true;
+
+			_KEY="${1}";
+			_LENGTH="${2}";
+		;;
+		(4) # The certificate is an intermediary certificate.
+			_CA=true;
+			_SS=false;
+
+			_KEY="${1}";
+			_LENGTH="${2}";
+			_CA_KEY="${3}";
+			_CA_CERT="${4}";
+		;;
+		(3) # The certificate is a leaf certificate.
+			_CA=false;
+			_SS=false;
+
+			_KEY="${1}";
+			_CA_KEY="${2}";
+			_CA_CERT="${3}";
+		;;
+		(*)
+			_error_message "${#} is not a valid number of command-line arguments.";
+			return 1;
+		;;
+	esac
+
+	# Note:
+	#
+	# *   `_KEY` is set;
+	#
+	# *   if `_CA` is true then `_LENGTH` is set, otherwise `_LENGTH` is not
+	#     set; and
+	#
+	# *   if `_SS` is false then `_CA_KEY` and `CA_CERT` are set; otherwise
+	#     `_CA_KEY` and `_CA_CERT` are not set.
+
+	if $_CA && ! _string_is_a_natural_number "${_LENGTH}";
 	then
-		_error_message "The command \`${_NAME}\` requires ${_ARGC} arguments.";
+		_error_message "The argument \`${_LENGTH}\` is not valid.";
 		return 1;
 	fi;
 
-	local _KEY_PATH="${1}";
-	local _SUBJECT_ALT_NAME="${2}";
+	echo "_CA:      ${_CA}";
+	echo "_SS:      ${_SS}";
+	echo "_KEY:     ${_KEY-«unset»}";
+	echo "_LENGTH:  ${_LENGTH-«unset»}";
+	echo "_CA_KEY:  ${_CA_KEY-«unset»}";
+	echo "_CA_CERT: ${_CA_CERT-«unset»}";
+	return 0;
 
 	# Create the request, write it to the standard output, and return success.
 
