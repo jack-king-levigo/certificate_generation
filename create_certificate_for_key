@@ -1,5 +1,7 @@
 #!/bin/sh -eu
 
+# TODO: Add a `-d «days» option (default 366).
+
 _echo_stdin(){
 	local _line;
 
@@ -104,9 +106,12 @@ _error_message(){
 
 _string_is_a_natural_number(){
 
-	local _STRING;
+	# Read the function-call argument.
 
-	_STRING="${1}";
+	local _STRING="${1}";
+
+	# If the string is empty, contains non-digits, or starts with '0' but has
+	# more than one digit then return failure.
 
 	case "${_STRING}" in
 		("")       return 1;;
@@ -114,20 +119,126 @@ _string_is_a_natural_number(){
 		(0?*)      return 1;;
 	esac;
 
+	# The string comprises either '0' or a string of digits not starting with
+	# '0'.  Return success.
+
 	return 0;
 
 }
 
+_certificate_signing_request(){
+
+	# Read the function-call arguments.
+
+	local _KEY="${1}";
+	local _LENGTH="${2}";
+	local _CA_KEY="${3}";
+	local _CA_CERT="${4}";
+	local _DAYS="${5}";
+	local _SAN="${6}";
+
+	# Construct the `openssl req` call.
+
+	set -- "openssl" "req"\
+		"-sha256"\
+		"-noenc"\
+		"-utf8"\
+		"-new"\
+		"-key" "${_KEY}"\
+
+	if test "${_DAYS}";
+	then
+		set -- "${@}"\
+			"-days" "${_DAYS}";
+	fi;
+
+	if test "${_LENGTH}";
+	then
+		set -- "${@}"\
+			"-addext" "basicConstraints = critical, CA:true, pathlen:${_LENGTH}"\
+			"-addext" "keyUsage = critical, keyCertSign, cRLSign";
+	else
+		set -- "${@}"\
+			"-addext" "basicConstraints = critical, CA:false"\
+			"-addext" "keyUsage = critical, digitalSignature"\
+			"-addext" "extendedKeyUsage = critical, codeSigning";
+	fi;
+
+	if test "${_SAN}";
+	then
+		set -- "${@}"\
+			"-addext" "subjectAltName = ${_SAN}";
+	fi;
+
+	set -- "${@}"\
+		"-addext" "subjectKeyIdentifier = hash";
+
+	# Make the `openssl` call, and return its exit status.
+
+	"${@}";
+}
+
+_certificate_signing_process(){
+
+	# Read the function-call arguments.
+
+	local _KEY="${1}";
+	local _LENGTH="${2}";
+	local _CA_KEY="${3}";
+	local _CA_CERT="${4}";
+	local _DAYS="${5}";
+	local _SAN="${6}";
+
+	# Construct the `openssl x509` call.
+
+	set -- "openssl" "x509"\
+		"-req"\
+		"-days" "366"\
+		"-sha256";
+
+	if test "${_CA_KEY-}" -a "${_CA_CERT-}";
+	then
+		set -- "${@}"\
+			"-CA" "${_CA_CERT}"\
+			"-CAkey" "${_CA_KEY}";
+	else
+		set -- "${@}"\
+			"-signkey" "${_KEY}";
+	fi;
+
+	set -- "${@}"\
+		"-copy_extensions" "copy";
+
+	# Make the `openssl x509` call, and return its exit status.
+
+	"${@}";
+}
+
 _main(){
 
-	# Set global variables.
+	# Set the global constants.
 
 	local NAME="${0##*/}";
 
-	# Before anything else, if the caller asks for help then write a long usage
-	# message to the standard output, and return success.
+	# Declare the local constants.
+
+	local _CA_CERT;
+	local _CA_KEY;
+	local _DAYS;
+	local _KEY;
+	local _LENGTH;
+	local _SAN;
+
+	# Declare the local variables.
+
+	local OPTARG;
+	local OPTION;
+	local OPTIND;
 
 	local _arg;
+
+	# Before anything else, if the caller asks for help then write a long usage
+	# message to the standard output, and return success.
 
 	for _arg in "${@}";
 	do
@@ -140,15 +251,20 @@ _main(){
 
 	# Parse and validate the command-line options.
 
-	local OPTARG;
-	local OPTION;
-	local OPTIND=1;
-
-	local _SAN;
-
-	while getopts ":s:" OPTION;
+	OPTIND=1;
+	while getopts ":d:s:" OPTION;
 	do
 		case "${OPTION}" in
+			("d")
+				if ! _string_is_a_natural_number "${OPTARG}";
+				then
+					_error_message "The command-line option \`-${OPTION}\` requires a natural number value.";
+					return 1;
+				fi;
+
+				_DAYS="${OPTARG}";
+				shift 2;
+			;;
 			("s")
 				_SAN="${OPTARG}";
 				shift 2;
@@ -166,35 +282,18 @@ _main(){
 
 	# Parse and validate the command-line arguments.
 
-	local _CA; # The certificate is a CA certificate.
-	local _SS; # The certificate is a self-signed certificate.
-
-	local _KEY;
-	local _LENGTH;
-	local _CA_KEY;
-	local _CA_CERT;
-
 	case ${#} in
 		(2) # The certificate is a root certificate.
-			_CA=true;
-			_SS=true;
-
 			_KEY="${1}";
 			_LENGTH="${2}";
 		;;
 		(4) # The certificate is an intermediary certificate.
-			_CA=true;
-			_SS=false;
-
 			_KEY="${1}";
 			_LENGTH="${2}";
 			_CA_KEY="${3}";
 			_CA_CERT="${4}";
 		;;
 		(3) # The certificate is a leaf certificate.
-			_CA=false;
-			_SS=false;
-
 			_KEY="${1}";
 			_CA_KEY="${2}";
 			_CA_CERT="${3}";
@@ -205,59 +304,36 @@ _main(){
 		;;
 	esac
 
-	# Note:
-	#
-	# *   `_KEY` is set;
-	#
-	# *   if `_CA` is true then `_LENGTH` is set, otherwise `_LENGTH` is not
-	#     set; and
-	#
-	# *   if `_SS` is false then `_CA_KEY` and `CA_CERT` are set; otherwise
-	#     `_CA_KEY` and `_CA_CERT` are not set.
-
-	if $_CA && ! _string_is_a_natural_number "${_LENGTH}";
+	if test "${_LENGTH-}" && ! _string_is_a_natural_number "${_LENGTH}";
 	then
-		_error_message "The argument \`${_LENGTH}\` is not valid.";
+		_error_message "The command-line argument \`${_LENGTH}\` is not valid.";
 		return 1;
 	fi;
 
-	echo "_CA:      ${_CA}";
-	echo "_SS:      ${_SS}";
-	echo "_KEY:     ${_KEY-«unset»}";
-	echo "_LENGTH:  ${_LENGTH-«unset»}";
-	echo "_CA_KEY:  ${_CA_KEY-«unset»}";
-	echo "_CA_CERT: ${_CA_CERT-«unset»}";
-	return 0;
+	# Notice that
+	#
+	# *   `_LENGTH` is set iff the the certificate is a CA certificate, and
+	#
+	# *   `_CA_KEY` and `_CA_CERT` are set iff the certificate is not
+	#     self-signed.
 
-	# Create the request, write it to the standard output, and return success.
+	# Create the certificate signing request, pipe it to the certificate
+	# signing process, and return the exit status.
 
-	local _BASIC_CONSTRAINT;
-	local _KEY_USAGE;
-
-	if test "${_LENGTH-}"
-	then
-		_BASIC_CONSTRAINT="CA:true, pathlen:${_LENGTH}";
-		_KEY_USAGE="keyCertSign, cRLSign";
-	else
-		_BASIC_CONSTRAINT="CA:false";
-		_KEY_USAGE="digitalSignature";
-	fi;
-
-	openssl req\
-		-sha256\
-		-noenc\
-		-utf8\
-		-new\
-		-key "${_KEY_PATH}"\
-		-addext "subjectAltName = ${_SUBJECT_ALT_NAME}"\
-		-addext "subjectKeyIdentifier = hash"\
-		-addext "basicConstraints = critical, ${_BASIC_CONSTRAINT}"\
-		-addext "keyUsage = critical, ${_KEY_USAGE}"\
-		-addext "extendedKeyUsage = critical, codeSigning"\
-		-quiet\
-		-outform pem;
-
-	return 0;
+	_certificate_signing_request\
+		"${_KEY-}"\
+		"${_LENGTH-}"\
+		"${_CA_KEY-}"\
+		"${_CA_CERT-}"\
+		"${_DAYS-}"\
+		"${_SAN-}"|
+	_certificate_signing_process\
+		"${_KEY-}"\
+		"${_LENGTH-}"\
+		"${_CA_KEY-}"\
+		"${_CA_CERT-}"\
+		"${_DAYS-}"\
+		"${_SAN-}";
 }
 
 _main "${@}";
