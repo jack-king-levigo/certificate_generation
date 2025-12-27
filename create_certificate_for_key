@@ -255,7 +255,7 @@ _main(){
 			("d")
 				if ! _string_is_a_natural_number "${OPTARG}";
 				then
-					_error_message "The command-line option \`-${OPTION}\` requires a natural number value.";
+					_error_message "The value \`${OPTARG}\` of the command-line option \`-${OPTION}\` should be a natural number.";
 					return 1;
 				fi;
 
