@@ -1,7 +1,5 @@
 #!/bin/sh -eu
 
-# TODO: Add a `-d «days» option (default 366).
-
 _echo_stdin(){
 	local _line;
 
@@ -123,7 +121,6 @@ _string_is_a_natural_number(){
 	# '0'.  Return success.
 
 	return 0;
-
 }
 
 _certificate_signing_request(){
