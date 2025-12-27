@@ -95,20 +95,8 @@ If the option \`-s «san»\` is used then
 
 _error_message(){
 
-	_echo_stdin >&2 <<\
-───────────────────────────────────────────────────────────────────────────────
-Error
------
-
-The call
-
-    ${CALL}
-
-is not valid.
-
-───────────────────────────────────────────────────────────────────────────────
-
-	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
+	printf "%s\n%s\n\n" "Error" "-----";
+	test ${#} -ge 1 && printf "%s\n\n" "${*}" >&2;
 	_short_usage >&2;
 
 	return 0;
@@ -135,7 +123,6 @@ _main(){
 	# Set global variables.
 
 	local NAME="${0##*/}";
-	local CALL="${NAME} ${*}";
 
 	# Before anything else, if the caller asks for help then write a long usage
 	# message to the standard output, and return success.
@@ -167,11 +154,11 @@ _main(){
 				shift 2;
 			;;
 			("?")
-				_error_message "\`-${OPTARG}\` is not a valid command-line option.";
+				_error_message "The command-line option \`-${OPTARG}\` is not valid.";
 				return 1;
 			;;
 			(":")
-				_error_message "\`-${OPTARG}\` is a command-line option that requires a value."
+				_error_message "The command-line option \`-${OPTARG}\` requires a value."
 				return 1;
 			;;
 		esac;
@@ -213,7 +200,7 @@ _main(){
 			_CA_CERT="${3}";
 		;;
 		(*)
-			_error_message "${#} is not a valid number of command-line arguments.";
+			_error_message "The number of command-line arguments is not valid.";
 			return 1;
 		;;
 	esac
