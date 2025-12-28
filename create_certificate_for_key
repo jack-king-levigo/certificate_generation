@@ -18,22 +18,28 @@ _short_usage(){
 Usage
 -----
 
-    ${NAME} [-s «san»] «key» «length»
+    ${NAME} [-s «san»] [-x «days»] «key» «length»
 
-Quietly create a *root* certificate for the key at the path \`«key»\` with path
-length \`«length»\`, and write it in PEM format to the standard output.
+Quietly create a *root* self-signed certificate for the key at the path
+\`«key»\`, and write it in PEM format to the standard output.  The certificate
+certifies the private key to sign keys and certificate revocation lists, and
+has a path length of \`«length»\`.
 
-    ${NAME} [-s «san»] «key» «length» «ca_key» «ca_cert»
+    ${NAME} [-s «san»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
-Quietly create an *intermediate* certificate for the key at the path \`«key»\`
-with path length \`«length»\` issued by the CA key and certificate \`«ca_key»\`
-and \`«ca_cert»\`, and write it in PEM format to the standard output.
+Quietly create an *intermediate* certificate issued by the CA key and
+certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for the key
+at the path \`«key»\`, and write it in PEM format to the standard output.  The
+certificate certifies the private key to sign keys and certificate revocation
+lists, and has a path length of \`«length»\`.
 
-    ${NAME} [-s «san»] «key» «ca_key» «ca_cert»
+    ${NAME} [-s «san»] [-x «days»] «key» «ca_key» «ca_cert»
 
-Quietly create a *leaf* or *end-entity* certificate for the key at the path
-\`«key»\` issued by the CA key and certificate \`«ca_key»\` and \`«ca_cert»\`,
-and write it in PEM format to the standard output.
+Quietly create a *leaf* (or *end-entity*) certificate issued by the CA key and
+certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for the key
+at the path \`«key»\`, and write it in PEM format to the standard output.  The
+certificate certifies the private key to make digital signatures, and the
+public key to sign code.
 
     ${NAME} … -? …
 
@@ -44,7 +50,13 @@ Options
 
 *   \`-s «san»\`
 
-    Give the certicate the subject alternative name \`«san»\`.
+    Give the certificate the x509v3 "Subject Alt Name" extension \`«san»\`.
+    Call \`${NAME} -?\` for details.
+
+*   \`-x «days»\`
+
+    Expire the certificate \`«days»\` (default: 30) days after the day of
+    creation.
 ───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
@@ -59,35 +71,59 @@ $(_short_usage)
 Notes
 -----
 
-The certificate has the following x509v3 extensions:
+The certificate has
 
-*   The subject key identifier is \`hash\`, and
+*   the x509v3 "Subject Key Identifier" extension \`hash\`.
 
-*   the extended key usage is \`critical, codeSigning\`.
+If the certificate is a root or intermediate certificate then the certificate
+has
 
-If the certificate is a root or intermediate certificate then
+*   the x509v3 "Basic Constraints" extension \`critical, CA:true,
+    pathlen:«length»\`, and
 
-*   The basic constraints are
+*   the x509v3 "Key Usage" extension \`critical, keyCertSign, cRLSign\`.
 
-        critical, CA:true, pathlen:«length»
+If the certificate is a leaf certificate then the certificate has
 
-*   and the key usages are
+*   the x509v3 "Basic Constraints" extension \`critical, CA:false\`,
 
-        critical, keyCertSign, cRLSign
+*   the x509v3 "Key Usage" extension \`critical, digitalSignature\`, and
 
-If the certificate is a leaf certificate then
+*   the x509v3 "Extended Key Usage" extension \`critical, codeSigning\`.
 
-*   The basic constraint is
+If the option \`-s «san»\` is used then the certificate has
 
-        critical, CA:false
+*   the x509v3 "Subject Alt Name" extension \`«san»\`.
 
-*   and the key usage is
+\`«san»\` must have the form
 
-        critical, digitalSignature
+*   \`dirName:«value»\`,
 
-If the option \`-s «san»\` is used then
+*   \`DNS:«value»\`,
 
-*   The subject alternative name is \`«san»\`.
+*   \`email:«value»\`,
+
+*   \`IP:«value»\`,
+
+*   \`otherName:«value»\`,
+
+*   \`RID:«value»\` or
+
+*   \`URI:«value»\`
+
+See
+https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
+for details.  At present, only one Subject Alt Name can be specified.
+
+If the option \`-x «days»\` is used then the certificate has
+
+    TODO!
+
+References
+----------
+
+https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
+
 ───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
@@ -131,30 +167,33 @@ _certificate_signing_request(){
 	local _LENGTH="${2}";
 	local _CA_KEY="${3}";
 	local _CA_CERT="${4}";
-	local _DAYS="${5}";
-	local _SAN="${6}";
+	local _SAN="${5}";
+	local _DAYS="${6}";
 
 	# Construct the `openssl req` call.
 
-	set -- "openssl" "req"\
-		"-sha256"\
-		"-noenc"\
-		"-utf8"\
-		"-new"\
-		"-key" "${_KEY}"\
-
-	if test "${_DAYS}";
-	then
-		set -- "${@}"\
-			"-days" "${_DAYS}";
-	fi;
+	set --\
+		"openssl" "req"\
+			"-sha256"\
+			"-noenc"\
+			"-utf8"\
+			"-new"\
+			"-key" "${_KEY}"\
+			"-addext" "subjectKeyIdentifier = hash";
 
 	if test "${_LENGTH}";
 	then
+
+		# The certificate is a root or intermediary certificate that certifies
+		# the private key to sign keys and certificate revocation lists.
+
 		set -- "${@}"\
 			"-addext" "basicConstraints = critical, CA:true, pathlen:${_LENGTH}"\
 			"-addext" "keyUsage = critical, keyCertSign, cRLSign";
 	else
+
+		# The certificate is a leaf certificate that permits the may sign code.
+
 		set -- "${@}"\
 			"-addext" "basicConstraints = critical, CA:false"\
 			"-addext" "keyUsage = critical, digitalSignature"\
@@ -163,14 +202,14 @@ _certificate_signing_request(){
 
 	if test "${_SAN}";
 	then
+
+		# The certificate should have a Subject Alt Name.
+
 		set -- "${@}"\
 			"-addext" "subjectAltName = ${_SAN}";
 	fi;
 
-	set -- "${@}"\
-		"-addext" "subjectKeyIdentifier = hash";
-
-	# Make the `openssl` call, and return its exit status.
+	# Make the `openssl req` call, and return its exit status.
 
 	"${@}";
 }
@@ -183,28 +222,34 @@ _certificate_signing_process(){
 	local _LENGTH="${2}";
 	local _CA_KEY="${3}";
 	local _CA_CERT="${4}";
-	local _DAYS="${5}";
-	local _SAN="${6}";
+	local _SAN="${5}";
+	local _DAYS="${6}";
 
 	# Construct the `openssl x509` call.
 
-	set -- "openssl" "x509"\
-		"-req"\
-		"-days" "366"\
-		"-sha256";
+	set --\
+		"openssl" "x509"\
+			"-req"\
+			"-days" "${_DAYS}"\
+			"-sha256"\
+			"-copy_extensions" "copy";
 
 	if test "${_CA_KEY-}" -a "${_CA_CERT-}";
 	then
+
+		# The certificate is an intermediary or leaf certificate signed by a CA
+		# certificate.
+
 		set -- "${@}"\
 			"-CA" "${_CA_CERT}"\
 			"-CAkey" "${_CA_KEY}";
 	else
+
+		# The certificate is a root certificate signed by itself.
+
 		set -- "${@}"\
 			"-signkey" "${_KEY}";
 	fi;
-
-	set -- "${@}"\
-		"-copy_extensions" "copy";
 
 	# Make the `openssl x509` call, and return its exit status.
 
@@ -249,9 +294,13 @@ _main(){
 	# Parse and validate the command-line options.
 
 	OPTIND=1;
-	while getopts ":d:s:" OPTION;
+	while getopts ":s:d:" OPTION;
 	do
 		case "${OPTION}" in
+			("s")
+				_SAN="${OPTARG}";
+				shift 2;
+			;;
 			("d")
 				if ! _string_is_a_natural_number "${OPTARG}";
 				then
@@ -260,10 +309,6 @@ _main(){
 				fi;
 
 				_DAYS="${OPTARG}";
-				shift 2;
-			;;
-			("s")
-				_SAN="${OPTARG}";
 				shift 2;
 			;;
 			("?")
@@ -322,15 +367,15 @@ _main(){
 		"${_LENGTH-}"\
 		"${_CA_KEY-}"\
 		"${_CA_CERT-}"\
-		"${_DAYS-}"\
-		"${_SAN-}"|
+		"${_SAN-}"\
+		"${_DAYS-}"|
 	_certificate_signing_process\
 		"${_KEY-}"\
 		"${_LENGTH-}"\
 		"${_CA_KEY-}"\
 		"${_CA_CERT-}"\
-		"${_DAYS-}"\
-		"${_SAN-}";
+		"${_SAN-}"\
+		"${_DAYS-}";
 }
 
 _main "${@}";
