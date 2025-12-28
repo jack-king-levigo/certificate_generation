@@ -1,5 +1,8 @@
 #!/bin/sh -eu
 
+# TODO: Implement and use a filter to test for SAN types.  I have a similar
+# filter in the ECDSA script.
+
 _echo_stdin(){
 	local _line;
 
@@ -11,21 +14,21 @@ _echo_stdin(){
 	return 0;
 }
 
-_short_usage(){
+_usage_text(){
 
 	_echo_stdin <<\
 ───────────────────────────────────────────────────────────────────────────────
 Usage
 -----
 
-    ${NAME} [-s «san»] [-x «days»] «key» «length»
+    ${SELF} [-s «type»:«value»] [-x «days»] «key» «length»
 
 Quietly create a *root* self-signed certificate for the key at the path
 \`«key»\`, and write it in PEM format to the standard output.  The certificate
 certifies the private key to sign keys and certificate revocation lists, and
 has a path length of \`«length»\`.
 
-    ${NAME} [-s «san»] [-x «days»] «key» «length» «ca_key» «ca_cert»
+    ${SELF} [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
 Quietly create an *intermediate* certificate issued by the CA key and
 certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for the key
@@ -33,7 +36,7 @@ at the path \`«key»\`, and write it in PEM format to the standard output.  The
 certificate certifies the private key to sign keys and certificate revocation
 lists, and has a path length of \`«length»\`.
 
-    ${NAME} [-s «san»] [-x «days»] «key» «ca_key» «ca_cert»
+    ${SELF} [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
 
 Quietly create a *leaf* (or *end-entity*) certificate issued by the CA key and
 certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for the key
@@ -41,33 +44,43 @@ at the path \`«key»\`, and write it in PEM format to the standard output.  The
 certificate certifies the private key to make digital signatures, and the
 public key to sign code.
 
-    ${NAME} … -? …
+    ${SELF} … -? …
 
-Write a usage message to the standard output.
+Write a help message to the standard output.
 
-Options
--------
-
-*   \`-s «san»\`
-
-    Give the certificate the x509v3 "Subject Alt Name" extension \`«san»\`.
-    Call \`${NAME} -?\` for details.
-
-*   \`-x «days»\`
-
-    Expire the certificate \`«days»\` (default: 30) days after the day of
-    creation.
 ───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
-_long_usage(){
+_options_text(){
 
 	_echo_stdin <<\
 ───────────────────────────────────────────────────────────────────────────────
-$(_short_usage)
+Options
+-------
 
+*   \`-s «type»:«value»\`
+
+    Give the certificate the x509v3 "Subject Alternative Name" extension
+    \`«type»:«value»\`.  Call \`${SELF} -?\` for details.
+
+    \`${SELF}\` accepts at most one Subject Alternative Name.
+
+*   \`-x «days»\`
+
+    Expire the certificate \`«days»\` (default: 30) days after the day of
+    creation.
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_notes_text(){
+
+	_echo_stdin <<\
+───────────────────────────────────────────────────────────────────────────────
 Notes
 -----
 
@@ -91,49 +104,91 @@ If the certificate is a leaf certificate then the certificate has
 
 *   the x509v3 "Extended Key Usage" extension \`critical, codeSigning\`.
 
-If the option \`-s «san»\` is used then the certificate has
+If the option \`-s «type»:«value»\` is used then the certificate has
 
-*   the x509v3 "Subject Alt Name" extension \`«san»\`.
+*   the x509v3 "Subject Alternative Name" extension \`«type»:«value»\`.
 
-\`«san»\` must have the form
+The valid types for the type-value pair \`«type»:«value»\` are
+${VALID_SAN_TYPES_AS_TEXT}.
 
-*   \`dirName:«value»\`,
-
-*   \`DNS:«value»\`,
-
-*   \`email:«value»\`,
-
-*   \`IP:«value»\`,
-
-*   \`otherName:«value»\`,
-
-*   \`RID:«value»\` or
-
-*   \`URI:«value»\`
-
-See
-https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
-for details.  At present, only one Subject Alt Name can be specified.
-
-If the option \`-x «days»\` is used then the certificate has
-
-    TODO!
-
-References
-----------
-
-https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
+The OpenSSL document [Subject Alternative Name][SAN] details the Subject
+Alternative Name types and their values.
 
 ───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
+_references_text(){
+
+	_echo_stdin <<\
+───────────────────────────────────────────────────────────────────────────────
+References
+----------
+
+[SAN]: https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_short_message(){
+
+	_usage_text;
+	_options_text;
+
+	return 0;
+}
+
+_long_message(){
+
+	_usage_text;
+	_options_text;
+	_notes_text;
+	_references_text;
+
+	return 0;
+}
+
 _error_message(){
 
-	printf "%s\n%s\n\n" "Error" "-----";
+	printf "%s\n%s\n\n" "Error" "-----" >&2;
 	test ${#} -ge 1 && printf "%s\n\n" "${*}" >&2;
-	_short_usage >&2;
+	_short_message >&2;
+
+	return 0;
+}
+
+_valid_san_types_as_text(){
+
+	case ${#} in
+	(0)
+		printf "";
+	;;
+	(1)
+		printf "\`%s\`" "${1}";
+	;;
+	(*)
+		local _element;
+		local _head;
+		local _tail;
+		local _text;
+
+		_text="";
+
+		for _element in "${@}";
+		do
+			_text=$(printf "%s\`%s\`, " "${_text}" "${_element}");
+		done
+
+		_text="${_text%, }";
+		_head="${_text%,*}"
+		_tail="${_text#${_head}, }";
+
+		printf "%s and %s" "${_head}" "${_tail}";
+	;;
+	esac;
 
 	return 0;
 }
@@ -203,7 +258,7 @@ _certificate_signing_request(){
 	if test "${_SAN}";
 	then
 
-		# The certificate should have a Subject Alt Name.
+		# The certificate should have a Subject Alternative Name.
 
 		set -- "${@}"\
 			"-addext" "subjectAltName = ${_SAN}";
@@ -260,7 +315,9 @@ _main(){
 
 	# Set the global constants.
 
-	local NAME="${0##*/}";
+	local SELF="${0##*/}";
+	local VALID_SAN_TYPES="dirName DNS email IP otherName RID URI";
+	local VALID_SAN_TYPES_AS_TEXT=$(_valid_san_types_as_text ${VALID_SAN_TYPES});
 
 	# Declare the local constants.
 
@@ -279,14 +336,14 @@ _main(){
 
 	local _arg;
 
-	# Before anything else, if the caller asks for help then write a long usage
-	# message to the standard output, and return success.
+    # Before anything else, if the caller asks for help then write a long help
+    # message to the standard output, and return success.
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_long_usage;
+			_long_message;
 			return 0;
 		fi;
 	done;
