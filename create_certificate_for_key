@@ -133,7 +133,7 @@ References
 	return 0;
 }
 
-_short_message(){
+_short_help_message(){
 
 	_usage_text;
 	_options_text;
@@ -141,7 +141,7 @@ _short_message(){
 	return 0;
 }
 
-_long_message(){
+_long_help_message(){
 
 	_usage_text;
 	_options_text;
@@ -155,7 +155,7 @@ _error_message(){
 
 	printf "%s\n%s\n\n" "Error" "-----" >&2;
 	test ${#} -ge 1 && printf "%s\n\n" "${*}" >&2;
-	_short_message >&2;
+	_short_help_message >&2;
 
 	return 0;
 }
@@ -191,6 +191,49 @@ _valid_san_types_as_text(){
 	esac;
 
 	return 0;
+}
+
+_string_is_a_subject_alternative_name(){
+
+	# NOTE: This function only checks that
+	#
+	# *   the string is of the form \`«type»:«name»\`, and
+	#
+	# *   \`«type»\` is a valid x509v3 Subject Alternative Name type.
+	#
+	# It does not check \`«value»\`.
+
+	# Read the function-call argument.
+
+	local _STRING="${1}";
+
+	# Declare the local constants and variables.
+
+	local _TYPE;
+	local _VALUE;
+
+	local _type;
+
+	# Parse the type and value from the string.
+
+	_TYPE="${_STRING%%:*}"
+	_VALUE="${_STRING#*:}"
+
+	# If the type and value are identical then the string contains no \`:\`
+	# character, so return failure.
+
+	test "${_TYPE}" = "${_VALUE}" && return 1;
+
+	# If the type is a valid Subject Alternative Name then return success.
+
+	for _type in ${VALID_SAN_TYPES};
+	do
+		test "${_TYPE}" = "${_type}" && return 0;
+	done;
+
+	# The type is not a valid Subject Alternative Name.  Return failure.
+
+	return 1;
 }
 
 _string_is_a_natural_number(){
@@ -264,7 +307,7 @@ _certificate_signing_request(){
 			"-addext" "subjectAltName = ${_SAN}";
 	fi;
 
-	# Make the `openssl req` call, and return its exit status.
+	# Make the `openssl req` call, and return the exit status.
 
 	"${@}";
 }
@@ -285,7 +328,6 @@ _certificate_signing_process(){
 	set --\
 		"openssl" "x509"\
 			"-req"\
-			"-days" "${_DAYS}"\
 			"-sha256"\
 			"-copy_extensions" "copy";
 
@@ -306,7 +348,16 @@ _certificate_signing_process(){
 			"-signkey" "${_KEY}";
 	fi;
 
-	# Make the `openssl x509` call, and return its exit status.
+	if test "${_DAYS}";
+	then
+
+		# The certificate should have a non-default expiration date.
+
+		set -- "${@}"\
+			"-days" "${_DAYS}";
+	fi;
+
+	# Make the `openssl x509` call, and return the exit status.
 
 	"${@}";
 }
@@ -336,14 +387,14 @@ _main(){
 
 	local _arg;
 
-    # Before anything else, if the caller asks for help then write a long help
-    # message to the standard output, and return success.
+	# Before anything else, if the caller asks for help then write a long help
+	# message to the standard output, and return success.
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_long_message;
+			_long_help_message;
 			return 0;
 		fi;
 	done;
@@ -351,17 +402,23 @@ _main(){
 	# Parse and validate the command-line options.
 
 	OPTIND=1;
-	while getopts ":s:d:" OPTION;
+	while getopts ":s:x:" OPTION;
 	do
 		case "${OPTION}" in
 			("s")
+				if ! _string_is_a_subject_alternative_name "${OPTARG}"
+				then
+					_error_message "The value \`${OPTARG}\` of the command-line option \`-${OPTION}\` should be an x509v3 Subject Alternative Name.";
+					return 1;
+				fi;
+
 				_SAN="${OPTARG}";
 				shift 2;
 			;;
-			("d")
+			("x")
 				if ! _string_is_a_natural_number "${OPTARG}";
 				then
-					_error_message "The value \`${OPTARG}\` of the command-line option \`-${OPTION}\` should be a natural number.";
+					_error_message "The value \`${OPTARG}\` of the command-line option \`-${OPTION}\` should be a non-negative integer.";
 					return 1;
 				fi;
 
@@ -405,7 +462,7 @@ _main(){
 
 	if test "${_LENGTH-}" && ! _string_is_a_natural_number "${_LENGTH}";
 	then
-		_error_message "The command-line argument \`${_LENGTH}\` is not valid.";
+		_error_message "The command-line argument \`${_LENGTH}\` should be a non-negative integer.";
 		return 1;
 	fi;
 
