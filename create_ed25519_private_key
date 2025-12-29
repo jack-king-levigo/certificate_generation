@@ -20,7 +20,7 @@ Usage
 
     ${SELF}
 
-Quietly create an ED25519 private key, and write it in PEM format to the
+Try to quietly create an ED25519 private key, and write it in PEM format to the
 standard output.
 
     ${SELF} … -? …
@@ -118,8 +118,8 @@ _main(){
 		;;
 	esac
 
-	# Create the key, write the key to the standard output, and return the exit
-	# status.
+	# Try to create the key, and write the key to the standard output.  Return
+	# the exit status.
 
 	openssl genpkey\
 		-algorithm ed25519\
