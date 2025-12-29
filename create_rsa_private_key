@@ -159,8 +159,8 @@ _main(){
 		return 1;
 	fi;
 
-	# Create the key, write the key to the standard output, and return the
-	# exit status.
+	# Create the key, write the key to the standard output, and return the exit
+	# status.
 
 	openssl genpkey\
 		-algorithm rsa\
