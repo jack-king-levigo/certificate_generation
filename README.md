@@ -112,14 +112,14 @@ Usage
 
     create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length»
 
-Quietly create a *root* self-signed certificate for the key at the path
+Try to quietly create a *root* self-signed certificate for the key at the path
 `«key»`, and write it in PEM format to the standard output.  The certificate
 certifies the private key to sign keys and certificate revocation lists, and
 has a path length of `«length»`.
 
     create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
-Quietly create an *intermediate* certificate issued by the CA key and
+Try to quietly create an *intermediate* certificate issued by the CA key and
 certificate at the respective paths `«ca_key»` and `«ca_cert»` for the key
 at the path `«key»`, and write it in PEM format to the standard output.  The
 certificate certifies the private key to sign keys and certificate revocation
@@ -127,11 +127,11 @@ lists, and has a path length of `«length»`.
 
     create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
 
-Quietly create a *leaf* (or *end-entity*) certificate issued by the CA key and
-certificate at the respective paths `«ca_key»` and `«ca_cert»` for the key
-at the path `«key»`, and write it in PEM format to the standard output.  The
-certificate certifies the private key to make digital signatures, and the
-public key to sign code.
+Try to quietly create a *leaf* (or *end-entity*) certificate issued by the CA
+key and certificate at the respective paths `«ca_key»` and `«ca_cert»` for
+the key at the path `«key»`, and write it in PEM format to the standard
+output.  The certificate certifies the private key to make digital signatures,
+and the public key to sign code.
 
     create_certificate_for_key … -? …
 
