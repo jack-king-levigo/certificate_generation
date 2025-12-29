@@ -49,7 +49,7 @@ Usage
 
     create_ed25519_private_key
 
-Quietly create an ED25519 private key, and write it in PEM format to the
+Try to quietly create an ED25519 private key, and write it in PEM format to the
 standard output.
 
     create_ed25519_private_key … -? …
