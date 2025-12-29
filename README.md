@@ -189,7 +189,7 @@ References
 ----------
 
 *   [SAN]: https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
-    OpenSSL Documentation • `x509v3_config` • Subject Alternative Name
+    [OpenSSL Documentation • `x509v3_config` • Subject Alternative Name][SAN]
 
 Warning
 =======
