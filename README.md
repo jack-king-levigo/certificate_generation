@@ -77,8 +77,8 @@ Usage
 
     create_rsa_private_key [«bits»]
 
-Quietly create an RSA private key in PKCS#8 format with `«bits»` (default:
-4096) bits, and write it in PEM format to the standard output.
+Try to quietly create an RSA private key in PKCS#8 format with `«bits»`
+(default: 4096) bits, and write it in PEM format to the standard output.
 
     create_rsa_private_key … -? …
 
