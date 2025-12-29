@@ -189,7 +189,7 @@ References
 ----------
 
 *   [SAN]: https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
-    Test
+    OpenSSL Documentation • `x509v3_config` • Subject Alternative Name
 
 Warning
 =======
