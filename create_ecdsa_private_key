@@ -20,7 +20,7 @@ Usage
 
     ${SELF} [«size»]
 
-Quietly create an ECDSA private key with field size \`«size»\` (default:
+Try to quietly create an ECDSA private key with field size \`«size»\` (default:
 ${SIZE}), and write it in PEM format to the standard output.  The valid field
 sizes are ${VALID_SIZES_AS_TEXT}.
 
@@ -40,13 +40,13 @@ _notes_text(){
 Notes
 -----
 
-The key has:
+The key has
 
-*   a NIST prime-curve elliptic function with field size \`«size»\` (default: ${SIZE})
+*   a NIST prime-curve elliptic function with field size \`«size»\` (default: ${SIZE}),
 
-*   no encryption
+*   no encryption, and
 
-*   no password
+*   no password.
 
 The valid field sizes are ${VALID_SIZES_AS_TEXT}.
 
@@ -203,8 +203,8 @@ _main(){
 		return 1;
 	fi;
 
-	# Create the key, write it to the standard output, and return the exit
-	# status.
+	# Try to create the key, and write the key to the standard output.  Return
+	# the exit status.
 
 	openssl genpkey\
 		-algorithm ec\
