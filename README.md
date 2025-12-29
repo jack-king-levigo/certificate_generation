@@ -15,7 +15,7 @@ Usage
 
     create_ecdsa_private_key [«size»]
 
-Quietly create an ECDSA private key with field size `«size»` (default:
+Try to quietly create an ECDSA private key with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
@@ -26,13 +26,13 @@ Write a help message to the standard output.
 Notes
 -----
 
-The key has:
+The key has
 
-*   a NIST prime-curve elliptic function with field size `«size»` (default: 521)
+*   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
 
-*   no encryption
+*   no encryption, and
 
-*   no password
+*   no password.
 
 The valid field sizes are 192, 224, 256, 384 and 521.
 
@@ -49,7 +49,7 @@ Usage
 
     create_ecdsa_private_key [«size»]
 
-Quietly create an ECDSA private key with field size `«size»` (default:
+Try to quietly create an ECDSA private key with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
@@ -60,13 +60,13 @@ Write a help message to the standard output.
 Notes
 -----
 
-The key has:
+The key has
 
-*   a NIST prime-curve elliptic function with field size `«size»` (default: 521)
+*   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
 
-*   no encryption
+*   no encryption, and
 
-*   no password
+*   no password.
 
 The valid field sizes are 192, 224, 256, 384 and 521.
 
@@ -83,7 +83,7 @@ Usage
 
     create_ecdsa_private_key [«size»]
 
-Quietly create an ECDSA private key with field size `«size»` (default:
+Try to quietly create an ECDSA private key with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
@@ -94,13 +94,13 @@ Write a help message to the standard output.
 Notes
 -----
 
-The key has:
+The key has
 
-*   a NIST prime-curve elliptic function with field size `«size»` (default: 521)
+*   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
 
-*   no encryption
+*   no encryption, and
 
-*   no password
+*   no password.
 
 The valid field sizes are 192, 224, 256, 384 and 521.
 
