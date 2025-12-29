@@ -3,7 +3,7 @@
 _echo_stdin(){
 	local _line;
 
-	while read -r _line;
+	while IFS='' read -r _line;
 	do
 		echo "${_line}";
 	done;

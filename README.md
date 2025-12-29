@@ -13,13 +13,13 @@ of) certificates for trying to sign OCI images with `cosign`.
 Usage
 -----
 
-create_ecdsa_private_key [«size»]
+    create_ecdsa_private_key [«size»]
 
 Quietly create an ECDSA private key with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
-create_ecdsa_private_key … -? …
+    create_ecdsa_private_key … -? …
 
 Write a help message to the standard output.
 
@@ -47,13 +47,13 @@ The valid field sizes are 192, 224, 256, 384 and 521.
 Usage
 -----
 
-create_ecdsa_private_key [«size»]
+    create_ecdsa_private_key [«size»]
 
 Quietly create an ECDSA private key with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
-create_ecdsa_private_key … -? …
+    create_ecdsa_private_key … -? …
 
 Write a help message to the standard output.
 
@@ -81,13 +81,13 @@ The valid field sizes are 192, 224, 256, 384 and 521.
 Usage
 -----
 
-create_ecdsa_private_key [«size»]
+    create_ecdsa_private_key [«size»]
 
 Quietly create an ECDSA private key with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
-create_ecdsa_private_key … -? …
+    create_ecdsa_private_key … -? …
 
 Write a help message to the standard output.
 
@@ -115,14 +115,14 @@ The valid field sizes are 192, 224, 256, 384 and 521.
 Usage
 -----
 
-create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length»
+    create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length»
 
 Quietly create a *root* self-signed certificate for the key at the path
 `«key»`, and write it in PEM format to the standard output.  The certificate
 certifies the private key to sign keys and certificate revocation lists, and
 has a path length of `«length»`.
 
-create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
+    create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
 Quietly create an *intermediate* certificate issued by the CA key and
 certificate at the respective paths `«ca_key»` and `«ca_cert»` for the key
@@ -130,7 +130,7 @@ at the path `«key»`, and write it in PEM format to the standard output.  The
 certificate certifies the private key to sign keys and certificate revocation
 lists, and has a path length of `«length»`.
 
-create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
+    create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
 
 Quietly create a *leaf* (or *end-entity*) certificate issued by the CA key and
 certificate at the respective paths `«ca_key»` and `«ca_cert»` for the key
@@ -138,7 +138,7 @@ at the path `«key»`, and write it in PEM format to the standard output.  The
 certificate certifies the private key to make digital signatures, and the
 public key to sign code.
 
-create_certificate_for_key … -? …
+    create_certificate_for_key … -? …
 
 Write a help message to the standard output.
 
@@ -147,15 +147,15 @@ Options
 
 *   `-s «type»:«value»`
 
-Give the certificate the x509v3 "Subject Alternative Name" extension
-`«type»:«value»`.  Call `create_certificate_for_key -?` for details.
+    Give the certificate the x509v3 "Subject Alternative Name" extension
+    `«type»:«value»`.  Call `create_certificate_for_key -?` for details.
 
-`create_certificate_for_key` accepts at most one Subject Alternative Name.
+    `create_certificate_for_key` accepts at most one Subject Alternative Name.
 
 *   `-x «days»`
 
-Expire the certificate `«days»` (default: 30) days after the day of
-creation.
+    Expire the certificate `«days»` (default: 30) days after the day of
+    creation.
 
 Notes
 -----
@@ -168,7 +168,7 @@ If the certificate is a root or intermediate certificate then the certificate
 has
 
 *   the x509v3 "Basic Constraints" extension `critical, CA:true,
-pathlen:«length»`, and
+    pathlen:«length»`, and
 
 *   the x509v3 "Key Usage" extension `critical, keyCertSign, cRLSign`.
 
