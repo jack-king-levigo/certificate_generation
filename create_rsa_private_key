@@ -1,5 +1,7 @@
 #!/bin/sh -eu
 
+# TODO: Set global defaults.
+
 _echo_stdin(){
 	local _line;
 
@@ -11,32 +13,31 @@ _echo_stdin(){
 	return 0;
 }
 
-_short_usage(){
+_usage_text(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 Usage
 -----
 
-    ${_NAME} [«count»]
+    ${SELF} [«bits»]
 
-Quietly create an RSA private key in PKCS#8 format with \`«count»\` (default:
-4096) bits, and write it in PEM format to the standard output.
+Quietly create an RSA private key in PKCS#8 format with \`«bits»\` (default:
+${BITS_DEFAULT}) bits, and write it in PEM format to the standard output.
 
-    ${_NAME} … -? …
+    ${SELF} … -? …
 
-Write a usage message to the standard output.
-_______________________________________________________________________________
+Write a help message to the standard output.
+
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
-_long_usage(){
+_notes_text(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
-$(_short_usage)
-
+───────────────────────────────────────────────────────────────────────────────
 Notes
 -----
 
@@ -44,7 +45,7 @@ The key has
 
 *   2 primes,
 
-*   \`«count»\` (default: 4096) bits,
+*   \`«bits»\` (default: ${BITS_DEFAULT}) bits,
 
 *   public exponent 65537,
 
@@ -54,26 +55,54 @@ The key has
 
 \`cosign\` version 2.5.0 cannot import these keys.
 
-\`cosign\` version 3.0.3 can import these keys, but only with 2048 or more
-bits.
-_______________________________________________________________________________
+\`cosign\` version 3.0.3 can import these keys, but only with
+$((BITS_COSIGN3_MIN)) or more bits.
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_short_help_message(){
+
+	_usage_text;
+
+	return 0;
+}
+
+_long_help_message(){
+
+	_usage_text;
+	_notes_text;
 
 	return 0;
 }
 
 _error_message(){
 
-	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
-	_short_usage >&2;
+	local _line;
+
+	_echo_stdin >&2 <<\
+───────────────────────────────────────────────────────────────────────────────
+Error
+-----
+
+$(for _line in "${@}"; do echo "${_line}"; done)
+
+$(_short_help_message)
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
 _string_is_a_natural_number(){
 
-	local _STRING;
+	# Read the function-call argument.
 
-	_STRING="${1}";
+	local _STRING="${1}";
+
+	# If the string is empty, contains non-digits, or starts with '0' but has
+	# more than one digit then return failure.
 
 	case "${_STRING}" in
 		("")       return 1;;
@@ -81,53 +110,65 @@ _string_is_a_natural_number(){
 		(0?*)      return 1;;
 	esac;
 
+	# The string comprises either '0' or a string of digits not starting with
+	# '0'.  Return success.
+
 	return 0;
 }
 
 _main(){
 
-	local _NAME="${0##*/}";
-	local _ARGC=1;
+	# Set the global constants.
 
-	# Before anything else, if the caller asks for help then write a long usage
-	# message to the standard output, and return success.
+	local SELF="${0##*/}";
+	local BITS_DEFAULT=4096;
+	local BITS_COSIGN3_MIN=2048;
+
+	# Declare the local constants.
+
+	local _BITS;
+
+	# Declare the local variables.
 
 	local _arg;
+
+	# Before anything else, if the caller asks for help then write a long help
+	# message to the standard output, and return success.
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_long_usage;
+			_long_help_message;
 			return 0;
 		fi;
 	done;
 
 	# Parse and validate the command-line arguments.
 
-	if test ${#} -gt $((_ARGC));
+	case ${#} in
+		(0) _BITS=$((BITS_DEFAULT)) ;;
+		(1) _BITS="${1}";;
+		(*)
+			_error_message "The number of command-line arguments is not valid.";
+			return 1;
+		;;
+	esac
+
+	if ! _string_is_a_natural_number "${_BITS}";
 	then
-		_error_message "The command \`${_NAME}\` requires ${_ARGC} or fewer arguments.";
+		_error_message "The command-line argument \`${_BITS}\` should be a non-negative integer.";
 		return 1;
 	fi;
 
-	local _COUNT="${1-4096}";
-
-	if ! _string_is_a_natural_number "${_COUNT}";
-	then
-		_error_message "The argument \`${_COUNT}\` is not valid.";
-		return 1;
-	fi;
-
-	# Create the key, write it to the standard output, and return success.
+	# Create the key, write the key to the standard output, and return the
+	# exit status.
 
 	openssl genpkey\
 		-algorithm rsa\
-		-pkeyopt bits:$((_COUNT))\
+		-pkeyopt bits:$((_BITS))\
 		-quiet\
 		-outform pem;
-
-	return 0;
 }
 
 _main "${@}";
