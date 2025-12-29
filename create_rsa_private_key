@@ -1,7 +1,5 @@
 #!/bin/sh -eu
 
-# TODO: Set global defaults.
-
 _echo_stdin(){
 	local _line;
 
