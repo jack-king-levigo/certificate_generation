@@ -188,7 +188,8 @@ Alternative Name types and their values.
 References
 ----------
 
-[SAN]: https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
+*   [SAN]: https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
+    Test
 
 Warning
 =======
