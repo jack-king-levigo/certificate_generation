@@ -11,32 +11,31 @@ _echo_stdin(){
 	return 0;
 }
 
-_short_usage(){
+_usage_text(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 Usage
 -----
 
-    ${_NAME}
+    ${SELF}
 
 Quietly create an ED25519 private key, and write it in PEM format to the
 standard output.
 
-    ${_NAME} … -? …
+    ${SELF} … -? …
 
-Write a usage message to the standard output.
-_______________________________________________________________________________
+Write a help message to the standard output.
+
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
-_long_usage(){
+_notes_text(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
-$(_short_usage)
-
+───────────────────────────────────────────────────────────────────────────────
 Notes
 -----
 
@@ -49,47 +48,83 @@ The key has
 \`cosign\` version 2.5.0 can import these keys.
 
 \`cosign\` version 3.0.3 can import these keys.
-_______________________________________________________________________________
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_short_help_message(){
+
+	_usage_text;
+
+	return 0;
+}
+
+_long_help_message(){
+
+	_usage_text;
+	_notes_text;
 
 	return 0;
 }
 
 _error_message(){
 
-	test ${#} -ge 1 && printf "%s\n\n" "${1}" >&2;
-	_short_usage >&2;
+	local _line;
+
+	_echo_stdin >&2 <<\
+───────────────────────────────────────────────────────────────────────────────
+Error
+-----
+
+$(for _line in "${@}"; do echo "${_line}"; done)
+
+$(_short_help_message)
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
 _main(){
 
-	local _NAME="${0##*/}";
-	local _ARGC=0;
+	# Set the global constants.
 
-	# Before anything else, if the caller asks for help then write a long usage
-	# message to the standard output, and return success.
+	local SELF="${0##*/}";
+
+	# Declare the local variables.
 
 	local _arg;
+
+	# Before anything else, if the caller asks for help then write a long help
+	# message to the standard output, and return success.
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_long_usage;
+			_long_help_message;
 			return 0;
 		fi;
 	done;
 
 	# Parse and validate the command-line arguments.
 
+	case ${#} in
+		(0);;
+		(*)
+			_error_message "The number of command-line arguments is not valid.";
+			return 1;
+		;;
+	esac
+
 	if test ${#} -ne $((_ARGC));
 	then
-		_error_message "The command \`${_NAME}\` requires ${_ARGC} arguments.";
+		_error_message "The command \`${SELF}\` requires ${_ARGC} arguments.";
 		return 1;
 	fi;
 
-	# Create the key, write it to the standard output, and return success.
+	# Create the key, write the key to the standard output, and return success.
 
 	openssl genpkey\
 		-algorithm ed25519\

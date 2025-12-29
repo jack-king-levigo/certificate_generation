@@ -1,7 +1,6 @@
 #!/bin/sh -eu
 
-# TODO: Implement and use a filter to test for SAN types.  I have a similar
-# filter in the ECDSA script.
+# TODO: Allow more than one Subject Alternative Name.
 
 _echo_stdin(){
 	local _line;
@@ -153,9 +152,17 @@ _long_help_message(){
 
 _error_message(){
 
-	printf "%s\n%s\n\n" "Error" "-----" >&2;
-	test ${#} -ge 1 && printf "%s\n\n" "${*}" >&2;
-	_short_help_message >&2;
+	local _line;
+
+	_echo_stdin >&2 <<\
+───────────────────────────────────────────────────────────────────────────────
+Error
+-----
+
+$(for _line in "${@}"; do echo "${_line}"; done)
+
+$(_short_help_message)
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
@@ -207,10 +214,12 @@ _string_is_a_subject_alternative_name(){
 
 	local _STRING="${1}";
 
-	# Declare the local constants and variables.
+	# Declare the local constants.
 
 	local _TYPE;
 	local _VALUE;
+
+	# Declare the local variables.
 
 	local _type;
 
@@ -474,7 +483,8 @@ _main(){
 	#     self-signed.
 
 	# Create the certificate signing request, pipe it to the certificate
-	# signing process, and return the exit status.
+	# signing process to create the certificate, write the certificate to the
+	# standard output, and return the exit status.
 
 	_certificate_signing_request\
 		"${_KEY-}"\
