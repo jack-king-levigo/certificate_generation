@@ -46,12 +46,12 @@ $(./create_ecdsa_private_key -?)
 \`create_ed25519_private_key\`
 ============================
 
-$(./create_ecdsa_private_key -?)
+$(./create_ed25519_private_key -?)
 
 \`create_rsa_private_key\`
 ========================
 
-$(./create_ecdsa_private_key -?)
+$(./create_rsa_private_key -?)
 
 \`create_certificate_for_key\`
 ============================

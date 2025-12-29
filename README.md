@@ -47,13 +47,12 @@ The valid field sizes are 192, 224, 256, 384 and 521.
 Usage
 -----
 
-    create_ecdsa_private_key [«size»]
+    create_ed25519_private_key
 
-Try to quietly create an ECDSA private key with field size `«size»` (default:
-521), and write it in PEM format to the standard output.  The valid field
-sizes are 192, 224, 256, 384 and 521.
+Quietly create an ED25519 private key, and write it in PEM format to the
+standard output.
 
-    create_ecdsa_private_key … -? …
+    create_ed25519_private_key … -? …
 
 Write a help message to the standard output.
 
@@ -62,18 +61,13 @@ Notes
 
 The key has
 
-*   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
-
 *   no encryption, and
 
 *   no password.
 
-The valid field sizes are 192, 224, 256, 384 and 521.
+`cosign` version 2.5.0 can import these keys.
 
-`cosign` version 2.5.0 cannot import these keys.
-
-`cosign` version 3.0.3 can import these keys, but only with the field sizes
-256, 384 and 521.
+`cosign` version 3.0.3 can import these keys.
 
 `create_rsa_private_key`
 ========================
@@ -81,13 +75,12 @@ The valid field sizes are 192, 224, 256, 384 and 521.
 Usage
 -----
 
-    create_ecdsa_private_key [«size»]
+    create_rsa_private_key [«bits»]
 
-Try to quietly create an ECDSA private key with field size `«size»` (default:
-521), and write it in PEM format to the standard output.  The valid field
-sizes are 192, 224, 256, 384 and 521.
+Quietly create an RSA private key in PKCS#8 format with `«bits»` (default:
+4096) bits, and write it in PEM format to the standard output.
 
-    create_ecdsa_private_key … -? …
+    create_rsa_private_key … -? …
 
 Write a help message to the standard output.
 
@@ -96,18 +89,20 @@ Notes
 
 The key has
 
-*   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
+*   2 primes,
+
+*   `«bits»` (default: 4096) bits,
+
+*   public exponent 65537,
 
 *   no encryption, and
 
 *   no password.
 
-The valid field sizes are 192, 224, 256, 384 and 521.
-
 `cosign` version 2.5.0 cannot import these keys.
 
-`cosign` version 3.0.3 can import these keys, but only with the field sizes
-256, 384 and 521.
+`cosign` version 3.0.3 can import these keys, but only with
+2048 or more bits.
 
 `create_certificate_for_key`
 ============================
