@@ -22,14 +22,14 @@ Usage
 
     ${SELF} [-s «type»:«value»] [-x «days»] «key» «length»
 
-Quietly create a *root* self-signed certificate for the key at the path
+Try to quietly create a *root* self-signed certificate for the key at the path
 \`«key»\`, and write it in PEM format to the standard output.  The certificate
 certifies the private key to sign keys and certificate revocation lists, and
 has a path length of \`«length»\`.
 
     ${SELF} [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
-Quietly create an *intermediate* certificate issued by the CA key and
+Try to quietly create an *intermediate* certificate issued by the CA key and
 certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for the key
 at the path \`«key»\`, and write it in PEM format to the standard output.  The
 certificate certifies the private key to sign keys and certificate revocation
@@ -37,11 +37,11 @@ lists, and has a path length of \`«length»\`.
 
     ${SELF} [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
 
-Quietly create a *leaf* (or *end-entity*) certificate issued by the CA key and
-certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for the key
-at the path \`«key»\`, and write it in PEM format to the standard output.  The
-certificate certifies the private key to make digital signatures, and the
-public key to sign code.
+Try to quietly create a *leaf* (or *end-entity*) certificate issued by the CA
+key and certificate at the respective paths \`«ca_key»\` and \`«ca_cert»\` for
+the key at the path \`«key»\`, and write it in PEM format to the standard
+output.  The certificate certifies the private key to make digital signatures,
+and the public key to sign code.
 
     ${SELF} … -? …
 
@@ -316,7 +316,7 @@ _certificate_signing_request(){
 			"-addext" "subjectAltName = ${_SAN}";
 	fi;
 
-	# Make the `openssl req` call, and return the exit status.
+	# Make the `openssl req` call.  Return the exit status.
 
 	"${@}";
 }
@@ -366,7 +366,7 @@ _certificate_signing_process(){
 			"-days" "${_DAYS}";
 	fi;
 
-	# Make the `openssl x509` call, and return the exit status.
+	# Make the `openssl x509` call.  Return the exit status.
 
 	"${@}";
 }
@@ -482,9 +482,9 @@ _main(){
 	# *   `_CA_KEY` and `_CA_CERT` are set iff the certificate is not
 	#     self-signed.
 
-	# Create the certificate signing request, pipe it to the certificate
-	# signing process to create the certificate, write the certificate to the
-	# standard output, and return the exit status.
+	# Try to create the certificate signing request, pipe the request to the
+	# certificate signing process to create the certificate, and write the
+	# certificate to the standard output.  Return the exit status.
 
 	_certificate_signing_request\
 		"${_KEY-}"\
