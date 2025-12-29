@@ -21,7 +21,7 @@ Usage
     ${SELF} [«bits»]
 
 Quietly create an RSA private key in PKCS#8 format with \`«bits»\` (default:
-${BITS_DEFAULT}) bits, and write it in PEM format to the standard output.
+${BITS}) bits, and write it in PEM format to the standard output.
 
     ${SELF} … -? …
 
@@ -43,7 +43,7 @@ The key has
 
 *   2 primes,
 
-*   \`«bits»\` (default: ${BITS_DEFAULT}) bits,
+*   \`«bits»\` (default: ${BITS}) bits,
 
 *   public exponent 65537,
 
@@ -119,7 +119,7 @@ _main(){
 	# Set the global constants.
 
 	local SELF="${0##*/}";
-	local BITS_DEFAULT=4096;
+	local BITS=4096;
 	local BITS_COSIGN3_MIN=2048;
 
 	# Declare the local constants.
@@ -145,7 +145,7 @@ _main(){
 	# Parse and validate the command-line arguments.
 
 	case ${#} in
-		(0) _BITS=$((BITS_DEFAULT)) ;;
+		(0) _BITS=$((BITS)) ;;
 		(1) _BITS="${1}";;
 		(*)
 			_error_message "The number of command-line arguments is not valid.";
