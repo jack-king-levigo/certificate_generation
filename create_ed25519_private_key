@@ -118,20 +118,13 @@ _main(){
 		;;
 	esac
 
-	if test ${#} -ne $((_ARGC));
-	then
-		_error_message "The command \`${SELF}\` requires ${_ARGC} arguments.";
-		return 1;
-	fi;
-
-	# Create the key, write the key to the standard output, and return success.
+	# Create the key, write the key to the standard output, and return the exit
+	# status.
 
 	openssl genpkey\
 		-algorithm ed25519\
 		-quiet\
 		-outform pem;
-
-	return 0;
 }
 
 _main "${@}";
