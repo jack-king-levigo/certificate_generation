@@ -20,8 +20,8 @@ Usage
 
     ${SELF} [«bits»]
 
-Quietly create an RSA private key in PKCS#8 format with \`«bits»\` (default:
-${BITS}) bits, and write it in PEM format to the standard output.
+Try to quietly create an RSA private key in PKCS#8 format with \`«bits»\`
+(default: ${BITS}) bits, and write it in PEM format to the standard output.
 
     ${SELF} … -? …
 
@@ -159,8 +159,8 @@ _main(){
 		return 1;
 	fi;
 
-	# Create the key, write the key to the standard output, and return the exit
-	# status.
+	# Try to create the key, and write the key to the standard output.  Return
+	# the exit status.
 
 	openssl genpkey\
 		-algorithm rsa\
