@@ -11,32 +11,32 @@ _echo_stdin(){
 	return 0;
 }
 
-_short_usage(){
+_usage_text(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
+───────────────────────────────────────────────────────────────────────────────
 Usage
 -----
 
-    ${NAME} [«size»]
+    ${SELF} [«size»]
 
 Quietly create an ECDSA private key with field size \`«size»\` (default:
-${SIZE}), and write it in PEM format to the standard output.
+${SIZE}), and write it in PEM format to the standard output.  The valid field
+sizes are ${VALID_SIZES_AS_TEXT}.
 
-    ${NAME} … -? …
+    ${SELF} … -? …
 
-Write a usage message to the standard output.
-_______________________________________________________________________________
+Write a help message to the standard output.
+
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
-_long_usage(){
+_notes_text(){
 
 	_echo_stdin <<\
-_______________________________________________________________________________
-$(_short_usage)
-
+───────────────────────────────────────────────────────────────────────────────
 Notes
 -----
 
@@ -48,27 +48,51 @@ The key has:
 
 *   no password
 
-The valid field sizes are $(_convert_list_to_text ${VALID_SIZES}).
+The valid field sizes are ${VALID_SIZES_AS_TEXT}.
 
 \`cosign\` version 2.5.0 cannot import these keys.
 
 \`cosign\` version 3.0.3 can import these keys, but only with the field sizes
-$(_convert_list_to_text ${VALID_SIZES_COSIGN3_ACCEPTS}).
-_______________________________________________________________________________
+${VALID_SIZES_COSIGN3_ACCEPTS_AS_TEXT}.
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_short_help_message(){
+
+	_usage_text;
+
+	return 0;
+}
+
+_long_help_message(){
+
+	_usage_text;
+	_notes_text;
 
 	return 0;
 }
 
 _error_message(){
 
-	printf "%s\n%s\n\n" "Error" "-----";
-	test ${#} -ge 1 && printf "%s\n\n" "${*}" >&2;
-	_short_usage >&2;
+	local _line;
+
+	_echo_stdin >&2 <<\
+───────────────────────────────────────────────────────────────────────────────
+Error
+-----
+
+$(for _line in "${@}"; do echo "${_line}"; done)
+
+$(_short_help_message)
+───────────────────────────────────────────────────────────────────────────────
 
 	return 0;
 }
 
-_convert_list_to_text(){
+_valid_sizes_as_text(){
 
 	case ${#} in
 	(0)
@@ -118,7 +142,7 @@ _string_is_a_valid_field_size(){
 		test "${_STRING}" = "${_size}" && return 0;
 	done;
 
-	# The string is not a valid field sizer.  Return failure.
+	# The string is not a valid field size.  Return failure.
 
 	return 1;
 }
@@ -127,11 +151,18 @@ _main(){
 
 	# Set the global constants.
 
-	local NAME="${0##*/}";
-	local SIZE=512;
+	local SELF="${0##*/}";
+	local SIZE=521;
 	local VALID_SIZES_COSIGN3_ACCEPTS="256 384 521";
+	local VALID_SIZES_COSIGN3_ACCEPTS_AS_TEXT=$(
+		_valid_sizes_as_text ${VALID_SIZES_COSIGN3_ACCEPTS}
+	);
 	local VALID_SIZES_COSIGN3_REJECTS="192 224";
+	local VALID_SIZES_COSIGN3_REJECTS_AS_TEXT=$(
+		_valid_sizes_as_text ${VALID_SIZES_COSIGN3_REJECTS}
+	);
 	local VALID_SIZES="${VALID_SIZES_COSIGN3_REJECTS} ${VALID_SIZES_COSIGN3_ACCEPTS}";
+	local VALID_SIZES_AS_TEXT=$(_valid_sizes_as_text ${VALID_SIZES});
 
 	# Declare the local constants.
 
@@ -141,14 +172,14 @@ _main(){
 
 	local _arg;
 
-	# Before anything else, if the caller asks for help then write a long usage
+	# Before anything else, if the caller asks for help then write a long help
 	# message to the standard output, and return success.
 
 	for _arg in "${@}";
 	do
 		if test "${_arg}" = "-?";
 		then
-			_long_usage;
+			_long_help_message;
 			return 0;
 		fi;
 	done;
@@ -156,12 +187,8 @@ _main(){
 	# Parse and validate the command-line arguments.
 
 	case ${#} in
-		(0)
-			_SIZE=$((SIZE));
-		;;
-		(1)
-			_SIZE="${1}";
-		;;
+		(0) _SIZE=$((SIZE));;
+		(1) _SIZE="${1}";;
 		(*)
 			_error_message "The number of command-line arguments is not valid.";
 			return 1;
@@ -170,19 +197,20 @@ _main(){
 
 	if ! _string_is_a_valid_field_size "${_SIZE}";
 	then
-		_error_message "The command-line argument \`${_SIZE}\` should be a valid size.";
+		_error_message\
+			"The command-line argument \`${_SIZE}\` should be a valid field size."\
+			"The valid field sizes are ${VALID_SIZES_AS_TEXT}.";
 		return 1;
 	fi;
 
-	# Create the key, write it to the standard output, and return success.
+	# Create the key, write it to the standard output, and return the exit
+	# status.
 
 	openssl genpkey\
 		-algorithm ec\
 		-pkeyopt "ec_paramgen_curve:P-${_SIZE}"\
 		-quiet\
 		-outform pem;
-
-	return 0;
 }
 
 _main "${@}";
