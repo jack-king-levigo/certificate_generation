@@ -69,18 +69,18 @@ The key has
 
 `cosign` version 3.0.3 can import these keys.
 
-`create_rsa_private_key`
-========================
+`create_rsa_pkcs1_private_key`
+==============================
 
 Usage
 -----
 
-    create_rsa_private_key [«bits»]
+    create_rsa_pkcs1_private_key [«bits»]
 
-Try to quietly create an RSA private key in PKCS#8 format with `«bits»`
+Try to quietly create an RSA private key in PKCS#1 format with `«bits»`
 (default: 4096) bits, and write it in PEM format to the standard output.
 
-    create_rsa_private_key … -? …
+    create_rsa_pkcs1_private_key … -? …
 
 Write a help message to the standard output.
 
@@ -89,9 +89,41 @@ Notes
 
 The key has
 
+*   PKCS#1 format with `«bits»` (default: 4096) bits,
+
 *   2 primes,
 
-*   `«bits»` (default: 4096) bits,
+*   public exponent 65537,
+
+*   no encryption, and
+
+*   no password.
+
+TODO: Test which RSA PKCS#1 keys `cosign` can import.
+
+`create_rsa_pkcs8_private_key`
+==============================
+
+Usage
+-----
+
+    create_rsa_pkcs8_private_key [«bits»]
+
+Try to quietly create an RSA private key in PKCS#8 format with `«bits»`
+(default: 4096) bits, and write it in PEM format to the standard output.
+
+    create_rsa_pkcs8_private_key … -? …
+
+Write a help message to the standard output.
+
+Notes
+-----
+
+The key has
+
+*   PKCS#8 format with `«bits»` (default: 4096) bits,
+
+*   2 primes,
 
 *   public exponent 65537,
 
