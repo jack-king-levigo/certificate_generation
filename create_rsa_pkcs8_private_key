@@ -41,9 +41,9 @@ Notes
 
 The key has
 
-*   2 primes,
+*   PKCS#8 format with \`«bits»\` (default: ${BITS}) bits,
 
-*   \`«bits»\` (default: ${BITS}) bits,
+*   2 primes,
 
 *   public exponent 65537,
 

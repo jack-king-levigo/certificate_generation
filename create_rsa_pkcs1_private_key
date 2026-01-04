@@ -1,0 +1,168 @@
+#!/bin/sh -eu
+
+_echo_stdin(){
+	local _line;
+
+	while IFS='' read -r _line;
+	do
+		echo "${_line}";
+	done;
+
+	return 0;
+}
+
+_usage_text(){
+
+	_echo_stdin <<\
+───────────────────────────────────────────────────────────────────────────────
+Usage
+-----
+
+    ${SELF} [«bits»]
+
+Try to quietly create an RSA private key in PKCS#1 format with \`«bits»\`
+(default: ${BITS}) bits, and write it in PEM format to the standard output.
+
+    ${SELF} … -? …
+
+Write a help message to the standard output.
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_notes_text(){
+
+	_echo_stdin <<\
+───────────────────────────────────────────────────────────────────────────────
+Notes
+-----
+
+The key has
+
+*   PKCS#1 format with \`«bits»\` (default: ${BITS}) bits,
+
+*   2 primes,
+
+*   public exponent 65537,
+
+*   no encryption, and
+
+*   no password.
+
+TODO: Test which RSA PKCS#1 keys \`cosign\` can import.
+
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_short_help_message(){
+
+	_usage_text;
+
+	return 0;
+}
+
+_long_help_message(){
+
+	_usage_text;
+	_notes_text;
+
+	return 0;
+}
+
+_error_message(){
+
+	local _line;
+
+	_echo_stdin >&2 <<\
+───────────────────────────────────────────────────────────────────────────────
+Error
+-----
+
+$(for _line in "${@}"; do echo "${_line}"; done)
+
+$(_short_help_message)
+───────────────────────────────────────────────────────────────────────────────
+
+	return 0;
+}
+
+_string_is_a_natural_number(){
+
+	# Read the function-call argument.
+
+	local _STRING="${1}";
+
+	# If the string is empty, contains non-digits, or starts with '0' but has
+	# more than one digit then return failure.
+
+	case "${_STRING}" in
+		("")       return 1;;
+		(*[!0-9]*) return 1;;
+		(0?*)      return 1;;
+	esac;
+
+	# The string comprises either '0' or a string of digits not starting with
+	# '0'.  Return success.
+
+	return 0;
+}
+
+_main(){
+
+	# Set the global constants.
+
+	local SELF="${0##*/}";
+	local BITS=4096;
+	local BITS_COSIGN3_MIN=2048;
+
+	# Declare the local constants.
+
+	local _BITS;
+
+	# Declare the local variables.
+
+	local _arg;
+
+	# Before anything else, if the caller asks for help then write a long help
+	# message to the standard output, and return success.
+
+	for _arg in "${@}";
+	do
+		if test "${_arg}" = "-?";
+		then
+			_long_help_message;
+			return 0;
+		fi;
+	done;
+
+	# Parse and validate the command-line arguments.
+
+	case ${#} in
+		(0) _BITS=$((BITS)) ;;
+		(1) _BITS="${1}";;
+		(*)
+			_error_message "The number of command-line arguments is not valid.";
+			return 1;
+		;;
+	esac
+
+	if ! _string_is_a_natural_number "${_BITS}";
+	then
+		_error_message "The command-line argument \`${_BITS}\` should be a non-negative integer.";
+		return 1;
+	fi;
+
+	# Try to create the key, and write the key to the standard output.  Return
+	# the exit status.
+
+	openssl genrsa\
+		-traditional\
+		-quiet\
+		$((_BITS));
+}
+
+_main "${@}";
