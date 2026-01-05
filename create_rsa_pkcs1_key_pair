@@ -20,7 +20,7 @@ Usage
 
     ${SELF} [«bits»]
 
-Try to quietly create an RSA private key in PKCS#8 format with \`«bits»\`
+Try to quietly create an RSA key pair in PKCS#1 format with \`«bits»\`
 (default: ${BITS}) bits, and write it in PEM format to the standard output.
 
     ${SELF} … -? …
@@ -39,9 +39,9 @@ _notes_text(){
 Notes
 -----
 
-The key has
+The key pair has
 
-*   PKCS#8 format with \`«bits»\` (default: ${BITS}) bits,
+*   PKCS#1 format with \`«bits»\` (default: ${BITS}) bits,
 
 *   2 primes,
 
@@ -162,11 +162,10 @@ _main(){
 	# Try to create the key, and write the key to the standard output.  Return
 	# the exit status.
 
-	openssl genpkey\
-		-algorithm rsa\
-		-pkeyopt bits:$((_BITS))\
+	openssl genrsa\
+		-traditional\
 		-quiet\
-		-outform pem;
+		$((_BITS));
 }
 
 _main "${@}";

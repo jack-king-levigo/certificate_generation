@@ -38,30 +38,30 @@ ${WARNING}
 This project contains shell scripts I am using to construct keys and (chains
 of) certificates for trying to sign OCI images with \`cosign\`.
 
-\`create_ecdsa_private_key\`
-==========================
+\`create_ecdsa_key_pair\`
+=======================
 
-$(./create_ecdsa_private_key -?)
+$(./create_ecdsa_key_pair -?)
 
-\`create_ed25519_private_key\`
-============================
+\`create_ed25519_key_pair\`
+=========================
 
-$(./create_ed25519_private_key -?)
+$(./create_ed25519_key_pair -?)
 
-\`create_rsa_pkcs1_private_key\`
-==============================
+\`create_rsa_pkcs1_key_pair\`
+===========================
 
-$(./create_rsa_pkcs1_private_key -?)
+$(./create_rsa_pkcs1_key_pair -?)
 
-\`create_rsa_pkcs8_private_key\`
-==============================
+\`create_rsa_pkcs8_key_pair\`
+===========================
 
-$(./create_rsa_pkcs8_private_key -?)
+$(./create_rsa_pkcs8_key_pair -?)
 
-\`create_certificate_for_key\`
-============================
+\`create_certificate_for_key_pair\`
+=================================
 
-$(./create_certificate_for_key -?)
+$(./create_certificate_for_key_pair -?)
 
 Warning
 =======

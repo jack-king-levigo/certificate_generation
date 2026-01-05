@@ -20,7 +20,7 @@ Usage
 
     ${SELF} [«bits»]
 
-Try to quietly create an RSA private key in PKCS#1 format with \`«bits»\`
+Try to quietly create an RSA key pair in PKCS#8 format with \`«bits»\`
 (default: ${BITS}) bits, and write it in PEM format to the standard output.
 
     ${SELF} … -? …
@@ -39,9 +39,9 @@ _notes_text(){
 Notes
 -----
 
-The key has
+The key pair has
 
-*   PKCS#1 format with \`«bits»\` (default: ${BITS}) bits,
+*   PKCS#8 format with \`«bits»\` (default: ${BITS}) bits,
 
 *   2 primes,
 
@@ -51,7 +51,10 @@ The key has
 
 *   no password.
 
-TODO: Test which RSA PKCS#1 keys \`cosign\` can import.
+\`cosign\` version 2.5.0 cannot import these keys.
+
+\`cosign\` version 3.0.3 can import these keys, but only with
+$((BITS_COSIGN3_MIN)) or more bits.
 
 ───────────────────────────────────────────────────────────────────────────────
 
@@ -159,10 +162,11 @@ _main(){
 	# Try to create the key, and write the key to the standard output.  Return
 	# the exit status.
 
-	openssl genrsa\
-		-traditional\
+	openssl genpkey\
+		-algorithm rsa\
+		-pkeyopt bits:$((_BITS))\
 		-quiet\
-		$((_BITS));
+		-outform pem;
 }
 
 _main "${@}";

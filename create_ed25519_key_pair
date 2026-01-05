@@ -18,11 +18,10 @@ _usage_text(){
 Usage
 -----
 
-    ${SELF} [«size»]
+    ${SELF}
 
-Try to quietly create an ECDSA private key with field size \`«size»\` (default:
-${SIZE}), and write it in PEM format to the standard output.  The valid field
-sizes are ${VALID_SIZES_AS_TEXT}.
+Try to quietly create an ED25519 key pair, and write it in PEM format to the
+standard output.
 
     ${SELF} … -? …
 
@@ -40,20 +39,15 @@ _notes_text(){
 Notes
 -----
 
-The key has
-
-*   a NIST prime-curve elliptic function with field size \`«size»\` (default: ${SIZE}),
+The key pair has
 
 *   no encryption, and
 
 *   no password.
 
-The valid field sizes are ${VALID_SIZES_AS_TEXT}.
+\`cosign\` version 2.5.0 can import these keys.
 
-\`cosign\` version 2.5.0 cannot import these keys.
-
-\`cosign\` version 3.0.3 can import these keys, but only with the field sizes
-${VALID_SIZES_COSIGN3_ACCEPTS_AS_TEXT}.
+\`cosign\` version 3.0.3 can import these keys.
 
 ───────────────────────────────────────────────────────────────────────────────
 
@@ -92,81 +86,11 @@ $(_short_help_message)
 	return 0;
 }
 
-_valid_sizes_as_text(){
-
-	case ${#} in
-	(0)
-		printf "";
-	;;
-	(1)
-		printf "%s" "${1}";
-	;;
-	(*)
-		local _element;
-		local _head;
-		local _tail;
-		local _text;
-
-		_text="";
-
-		for _element in "${@}";
-		do
-			_text=$(printf "%s%s, " "${_text}" "${_element}");
-		done
-
-		_text="${_text%, }";
-		_head="${_text%,*}"
-		_tail="${_text#${_head}, }";
-
-		printf "%s and %s" "${_head}" "${_tail}";
-	;;
-	esac;
-
-	return 0;
-}
-
-_string_is_a_valid_field_size(){
-
-	# Read the function-call argument.
-
-	local _STRING="${1}";
-
-	# Declare the local variables.
-
-	local _size;
-
-	# If the string is a valid field size then return success.
-
-	for _size in ${VALID_SIZES};
-	do
-		test "${_STRING}" = "${_size}" && return 0;
-	done;
-
-	# The string is not a valid field size.  Return failure.
-
-	return 1;
-}
-
 _main(){
 
 	# Set the global constants.
 
 	local SELF="${0##*/}";
-	local SIZE=521;
-	local VALID_SIZES_COSIGN3_ACCEPTS="256 384 521";
-	local VALID_SIZES_COSIGN3_ACCEPTS_AS_TEXT=$(
-		_valid_sizes_as_text ${VALID_SIZES_COSIGN3_ACCEPTS}
-	);
-	local VALID_SIZES_COSIGN3_REJECTS="192 224";
-	local VALID_SIZES_COSIGN3_REJECTS_AS_TEXT=$(
-		_valid_sizes_as_text ${VALID_SIZES_COSIGN3_REJECTS}
-	);
-	local VALID_SIZES="${VALID_SIZES_COSIGN3_REJECTS} ${VALID_SIZES_COSIGN3_ACCEPTS}";
-	local VALID_SIZES_AS_TEXT=$(_valid_sizes_as_text ${VALID_SIZES});
-
-	# Declare the local constants.
-
-	local _SIZE;
 
 	# Declare the local variables.
 
@@ -187,28 +111,18 @@ _main(){
 	# Parse and validate the command-line arguments.
 
 	case ${#} in
-		(0) _SIZE=$((SIZE));;
-		(1) _SIZE="${1}";;
+		(0);;
 		(*)
 			_error_message "The number of command-line arguments is not valid.";
 			return 1;
 		;;
 	esac
 
-	if ! _string_is_a_valid_field_size "${_SIZE}";
-	then
-		_error_message\
-			"The command-line argument \`${_SIZE}\` should be a valid field size."\
-			"The valid field sizes are ${VALID_SIZES_AS_TEXT}.";
-		return 1;
-	fi;
-
 	# Try to create the key, and write the key to the standard output.  Return
 	# the exit status.
 
 	openssl genpkey\
-		-algorithm ec\
-		-pkeyopt "ec_paramgen_curve:P-${_SIZE}"\
+		-algorithm ed25519\
 		-quiet\
 		-outform pem;
 }

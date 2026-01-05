@@ -7,26 +7,26 @@ project's sources.  In order to change this document, edit the sources and call
 This project contains shell scripts I am using to construct keys and (chains
 of) certificates for trying to sign OCI images with `cosign`.
 
-`create_ecdsa_private_key`
-==========================
+`create_ecdsa_key_pair`
+=======================
 
 Usage
 -----
 
-    create_ecdsa_private_key [«size»]
+    create_ecdsa_key_pair [«size»]
 
-Try to quietly create an ECDSA private key with field size `«size»` (default:
+Try to quietly create an ECDSA key pair with field size `«size»` (default:
 521), and write it in PEM format to the standard output.  The valid field
 sizes are 192, 224, 256, 384 and 521.
 
-    create_ecdsa_private_key … -? …
+    create_ecdsa_key_pair … -? …
 
 Write a help message to the standard output.
 
 Notes
 -----
 
-The key has
+The key pair has
 
 *   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
 
@@ -41,25 +41,25 @@ The valid field sizes are 192, 224, 256, 384 and 521.
 `cosign` version 3.0.3 can import these keys, but only with the field sizes
 256, 384 and 521.
 
-`create_ed25519_private_key`
-============================
+`create_ed25519_key_pair`
+=========================
 
 Usage
 -----
 
-    create_ed25519_private_key
+    create_ed25519_key_pair
 
-Try to quietly create an ED25519 private key, and write it in PEM format to the
+Try to quietly create an ED25519 key pair, and write it in PEM format to the
 standard output.
 
-    create_ed25519_private_key … -? …
+    create_ed25519_key_pair … -? …
 
 Write a help message to the standard output.
 
 Notes
 -----
 
-The key has
+The key pair has
 
 *   no encryption, and
 
@@ -69,25 +69,25 @@ The key has
 
 `cosign` version 3.0.3 can import these keys.
 
-`create_rsa_pkcs1_private_key`
-==============================
+`create_rsa_pkcs1_key_pair`
+===========================
 
 Usage
 -----
 
-    create_rsa_pkcs1_private_key [«bits»]
+    create_rsa_pkcs1_key_pair [«bits»]
 
-Try to quietly create an RSA private key in PKCS#1 format with `«bits»`
+Try to quietly create an RSA key pair in PKCS#1 format with `«bits»`
 (default: 4096) bits, and write it in PEM format to the standard output.
 
-    create_rsa_pkcs1_private_key … -? …
+    create_rsa_pkcs1_key_pair … -? …
 
 Write a help message to the standard output.
 
 Notes
 -----
 
-The key has
+The key pair has
 
 *   PKCS#1 format with `«bits»` (default: 4096) bits,
 
@@ -99,27 +99,30 @@ The key has
 
 *   no password.
 
-TODO: Test which RSA PKCS#1 keys `cosign` can import.
+`cosign` version 2.5.0 cannot import these keys.
 
-`create_rsa_pkcs8_private_key`
-==============================
+`cosign` version 3.0.3 can import these keys, but only with
+2048 or more bits.
+
+`create_rsa_pkcs8_key_pair`
+===========================
 
 Usage
 -----
 
-    create_rsa_pkcs8_private_key [«bits»]
+    create_rsa_pkcs8_key_pair [«bits»]
 
-Try to quietly create an RSA private key in PKCS#8 format with `«bits»`
+Try to quietly create an RSA key pair in PKCS#8 format with `«bits»`
 (default: 4096) bits, and write it in PEM format to the standard output.
 
-    create_rsa_pkcs8_private_key … -? …
+    create_rsa_pkcs8_key_pair … -? …
 
 Write a help message to the standard output.
 
 Notes
 -----
 
-The key has
+The key pair has
 
 *   PKCS#8 format with `«bits»` (default: 4096) bits,
 
@@ -136,36 +139,38 @@ The key has
 `cosign` version 3.0.3 can import these keys, but only with
 2048 or more bits.
 
-`create_certificate_for_key`
-============================
+`create_certificate_for_key_pair`
+=================================
 
 Usage
 -----
 
-    create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length»
+    create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «length»
 
-Try to quietly create a *root* self-signed certificate for the key at the path
+Try to quietly create a *root* certificate for the key pair at the path
 `«key»`, and write it in PEM format to the standard output.  The certificate
-certifies the private key to sign keys and certificate revocation lists, and
-has a path length of `«length»`.
-
-    create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
-
-Try to quietly create an *intermediate* certificate issued by the CA key and
-certificate at the respective paths `«ca_key»` and `«ca_cert»` for the key
-at the path `«key»`, and write it in PEM format to the standard output.  The
-certificate certifies the private key to sign keys and certificate revocation
+certifies the private key of the pair to sign keys and certificate revocation
 lists, and has a path length of `«length»`.
 
-    create_certificate_for_key [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
+    create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
-Try to quietly create a *leaf* (or *end-entity*) certificate issued by the CA
-key and certificate at the respective paths `«ca_key»` and `«ca_cert»` for
-the key at the path `«key»`, and write it in PEM format to the standard
-output.  The certificate certifies the private key to make digital signatures,
-and the public key to sign code.
+Try to quietly create an *intermediate* certificate for the key pair at the
+path `«key»` issued by the certificate authority with the key pair and
+certificate at the respective paths `«ca_key»` and `«ca_cert»`, and write
+it in PEM format to the standard output.  The certificate certifies the private
+key of the pair to sign keys and certificate revocation lists, and has a path
+length of `«length»`.
 
-    create_certificate_for_key … -? …
+    create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
+
+Try to quietly create a *leaf* (or *end-entity*) certificate for the key pair
+at the path `«path»` issued by the certificate authority with the key pair
+and certificate at the respective paths `«ca_key»` and `«ca_cert»`, and
+write it in PEM format to the standard output.  The certificate certifies the
+private key of the pair to make digital signatures, and the public key of the
+pair to sign code.
+
+    create_certificate_for_key_pair … -? …
 
 Write a help message to the standard output.
 
@@ -175,9 +180,9 @@ Options
 *   `-s «type»:«value»`
 
     Give the certificate the x509v3 "Subject Alternative Name" extension
-    `«type»:«value»`.  Call `create_certificate_for_key -?` for details.
+    `«type»:«value»`.  Call `create_certificate_for_key_pair -?` for details.
 
-    `create_certificate_for_key` accepts at most one Subject Alternative Name.
+    `create_certificate_for_key_pair` accepts at most one Subject Alternative Name.
 
 *   `-x «days»`
 
@@ -209,13 +214,13 @@ If the certificate is a leaf certificate then the certificate has
 
 If the option `-s «type»:«value»` is used then the certificate has
 
-*   the x509v3 "Subject Alternative Name" extension `«type»:«value»`.
+*   the x509v3 "Subject Alternative Name" extension `«type»:«value»`,
 
-The valid types for the type-value pair `«type»:«value»` are
-`dirName`, `DNS`, `email`, `IP`, `otherName`, `RID` and `URI`.
+where the valid types for the type-value pair `«type»:«value»` are
 
-The OpenSSL document [Subject Alternative Name][SAN] details the Subject
-Alternative Name types and their values.
+*   `dirName`, `DNS`, `email`, `IP`, `otherName`, `RID` and `URI`.
+
+See the OpenSSL document [Subject Alternative Name][SAN] for details.
 
 References
 ----------
