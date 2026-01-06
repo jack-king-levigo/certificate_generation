@@ -18,14 +18,30 @@ _usage_text(){
 Usage
 -----
 
+The command
+
     ${SELF} [«bits»]
 
-Try to quietly create an RSA key pair in PKCS#1 format with \`«bits»\`
-(default: ${BITS}) bits, and write it in PEM format to the standard output.
+tries to quietly write an RSA PKCS#1 key pair in PEM format to the standard
+output.  The key pair has
+
+*   \`«bits»\` (default: ${BITS}) bits,
+
+*   2 primes,
+
+*   public exponent 65537,
+
+*   no encryption, and
+
+*   no password.
+
+-------------------------------------------------------------------------------
+
+The command
 
     ${SELF} … -? …
 
-Write a help message to the standard output.
+writes a help message to the standard output.
 
 ───────────────────────────────────────────────────────────────────────────────
 
@@ -39,22 +55,10 @@ _notes_text(){
 Notes
 -----
 
-The key pair has
-
-*   PKCS#1 format with \`«bits»\` (default: ${BITS}) bits,
-
-*   2 primes,
-
-*   public exponent 65537,
-
-*   no encryption, and
-
-*   no password.
-
 \`cosign\` version 2.5.0 cannot import these keys.
 
-\`cosign\` version 3.0.3 can import these keys, but only with
-$((BITS_COSIGN3_MIN)) or more bits.
+\`cosign\` version 3.0.3 can only import these keys with $((BITS_COSIGN3_MIN))
+or more bits.
 
 ───────────────────────────────────────────────────────────────────────────────
 

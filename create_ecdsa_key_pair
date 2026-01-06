@@ -25,13 +25,14 @@ The command
 tries to quietly write an ECDSA key pair in PEM format to the standard output.
 The key pair has
 
-*   a NIST prime-curve elliptic function with field size \`«size»\`,
+*   a NIST prime-curve elliptic function with field size \`«size»\` (default:
+    ${SIZE}),
 
 *   no encryption, and
 
 *   no password.
 
-The valid field sizes are ${VALID_SIZES_AS_TEXT} (default: ${SIZE}).
+The valid field sizes are ${VALID_SIZES_AS_TEXT}.
 
 -------------------------------------------------------------------------------
 
