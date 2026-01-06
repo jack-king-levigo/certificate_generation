@@ -18,6 +18,8 @@ _usage_text(){
 Usage
 -----
 
+The command
+
     ${SELF} [«size»]
 
 tries to quietly write an ECDSA key pair in PEM format to the standard output.
@@ -30,6 +32,10 @@ The key pair has
 *   no password.
 
 The valid field sizes are ${VALID_SIZES_AS_TEXT} (default: ${SIZE}).
+
+-------------------------------------------------------------------------------
+
+The command
 
     ${SELF} … -? …
 

@@ -28,6 +28,8 @@ References
 Usage
 -----
 
+The command
+
     create_ecdsa_key_pair [«size»]
 
 tries to quietly write an ECDSA key pair in PEM format to the standard output.
@@ -40,6 +42,10 @@ The key pair has
 *   no password.
 
 The valid field sizes are 192, 224, 256, 384 and 521 (default: 521).
+
+-------------------------------------------------------------------------------
+
+The command
 
     create_ecdsa_key_pair … -? …
 
@@ -59,23 +65,27 @@ Notes
 Usage
 -----
 
+The command
+
     create_ed25519_key_pair
 
-Try to quietly create an ED25519 key pair, and write it in PEM format to the
-standard output.
-
-    create_ed25519_key_pair … -? …
-
-Write a help message to the standard output.
-
-Notes
------
-
-The key pair has
+tries to quietly write an ED25519 key pair in PEM format to the standard
+output.  The key pair has
 
 *   no encryption, and
 
 *   no password.
+
+-------------------------------------------------------------------------------
+
+The command
+
+    create_ed25519_key_pair … -? …
+
+writes a help message to the standard output.
+
+Notes
+-----
 
 `cosign` version 2.5.0 can import these keys.
 

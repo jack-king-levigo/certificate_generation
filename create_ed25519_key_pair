@@ -18,14 +18,24 @@ _usage_text(){
 Usage
 -----
 
+The command
+
     ${SELF}
 
-Try to quietly create an ED25519 key pair, and write it in PEM format to the
-standard output.
+tries to quietly write an ED25519 key pair in PEM format to the standard
+output.  The key pair has
+
+*   no encryption, and
+
+*   no password.
+
+-------------------------------------------------------------------------------
+
+The command
 
     ${SELF} … -? …
 
-Write a help message to the standard output.
+writes a help message to the standard output.
 
 ───────────────────────────────────────────────────────────────────────────────
 
@@ -38,12 +48,6 @@ _notes_text(){
 ───────────────────────────────────────────────────────────────────────────────
 Notes
 -----
-
-The key pair has
-
-*   no encryption, and
-
-*   no password.
 
 \`cosign\` version 2.5.0 can import these keys.
 
