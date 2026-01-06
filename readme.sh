@@ -23,7 +23,7 @@ _main(){
 ───────────────────────────────────────────────────────────────────────────────
 The script \`${SELF}\` in the project's root generates this document from the
 project's sources.  In order to change this document, edit the sources and call
-\`${SELF}\`
+\`${SELF}\`.
 ───────────────────────────────────────────────────────────────────────────────
 	);
 

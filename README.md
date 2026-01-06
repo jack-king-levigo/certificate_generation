@@ -1,7 +1,7 @@
 <!--
 The script `readme.sh` in the project's root generates this document from the
 project's sources.  In order to change this document, edit the sources and call
-`readme.sh`
+`readme.sh`.
 -->
 
 Introduction
@@ -233,11 +233,12 @@ The certificate has
 
 *   the x509v3 [Basic Constraints][BC] extension `critical, CA:false`,
 
-*   the x509v3 [Key Usage][KU] extension `critical, digitalSignature`, and
+*   the x509v3 [Key Usage][KU] extension `critical, digitalSignature`,
 
-*   the x509v3 [Extended Key Usage][EKU] extension `critical, codeSigning`.
+*   the x509v3 [Extended Key Usage][EKU] extension `critical, codeSigning`,
+    and
 
-*   the x509v3 [Subject Key Identifier][SKI] extension `hash`,
+*   the x509v3 [Subject Key Identifier][SKI] extension `hash`.
 
 The certificate thus certifies the private key of the pair to make digital
 signatures, and the public key of the pair to sign code.
@@ -289,4 +290,4 @@ Warning
 
 The script `readme.sh` in the project's root generates this document from the
 project's sources.  In order to change this document, edit the sources and call
-`readme.sh`
+`readme.sh`.
