@@ -38,10 +38,10 @@ ${WARNING}
 Introduction
 ============
 
-The documentation for [\`cosign\`][CSO] states that one [can sign a container
-and attach an existing certificate and certificate chain to an image.][CSS]
-This project contains the shell scripts I use to create the keys and the
-certificates with which I explore and evaluate this possibility.
+The documentation for [\`cosign\`][CSO] claims that one [can sign a container
+and attach an existing certificate and certificate chain to an image][CSS].
+This project contains shell scripts I use to create keys and certificates in
+order to explore and evaluate this claim.
 
 References
 ----------
