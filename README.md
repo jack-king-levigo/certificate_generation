@@ -43,7 +43,7 @@ The valid field sizes are 192, 224, 256, 384 and 521 (default: 521).
 
     create_ecdsa_key_pair … -? …
 
-Write a help message to the standard output.
+writes a help message to the standard output.
 
 Notes
 -----
