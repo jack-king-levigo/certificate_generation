@@ -176,88 +176,113 @@ or more bits.
 Usage
 -----
 
+The command
+
     create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «length»
 
-Try to quietly create a *root* certificate for the key pair at the path
-`«key»`, and write it in PEM format to the standard output.  The certificate
-certifies the private key of the pair to sign keys and certificate revocation
-lists, and has a path length of `«length»`.
+tries to quietly write to the standard output in PEM format a *root*
+certificate for the key pair at the path `«key»`.  The certificate has
+
+*   the x509v3 [Basic Constraints][BC] extension `critical, CA:true,
+    pathlen:«length»`,
+
+*   the x509v3 [Key Usage][KU] extension `critical, keyCertSign, cRLSign`,
+    and
+
+*   the x509v3 [Subject Key Identifier][SKI] extension `hash`.
+
+The owner of the key pair thus certifies the private key of the key pair to
+sign keys and certificate revocation lists, and the maximum number of signing
+certificates that can appear in a chain beneath this certificate is
+`«length»`.
+
+-------------------------------------------------------------------------------
+
+The command
 
     create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
 
-Try to quietly create an *intermediate* certificate for the key pair at the
-path `«key»` issued by the certificate authority with the key pair and
-certificate at the respective paths `«ca_key»` and `«ca_cert»`, and write
-it in PEM format to the standard output.  The certificate certifies the private
-key of the pair to sign keys and certificate revocation lists, and has a path
-length of `«length»`.
+tries to quietly write to the standard ouput in PEM format an *intermediate*
+certificate for the key pair at the path `«key»` issued by the certificate
+authority with the key pair and certificate at the respective paths
+`«ca_key»` and `«ca_cert»`.  The certificate has
+
+*   the x509v3 [Basic Constraints][BC] extension `critical, CA:true,
+    pathlen:«length»`,
+
+*   the x509v3 [Key Usage][KU] extension `critical, keyCertSign, cRLSign`,
+    and
+
+*   the x509v3 [Subject Key Identifier][SKI] extension `hash`.
+
+The certificate authority thus certifies the private key of the key pair to
+sign keys and certificate revocation lists, and the maximum number of signing
+certificates that can appear in a chain beneath this certificate is
+`«length»`.
+
+-------------------------------------------------------------------------------
+
+The command
 
     create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
 
-Try to quietly create a *leaf* (or *end-entity*) certificate for the key pair
+tries to quietly write to the standard ouput in PEM format a *leaf* (or *end-entity*) certificate for the key pair
 at the path `«path»` issued by the certificate authority with the key pair
-and certificate at the respective paths `«ca_key»` and `«ca_cert»`, and
-write it in PEM format to the standard output.  The certificate certifies the
-private key of the pair to make digital signatures, and the public key of the
-pair to sign code.
+and certificate at the respective paths `«ca_key»` and `«ca_cert»`.
+The certificate has
+
+*   the x509v3 [Basic Constraints][BC] extension `critical, CA:false`,
+
+*   the x509v3 [Key Usage][KU] extension `critical, digitalSignature`, and
+
+*   the x509v3 [Extended Key Usage][EKU] extension `critical, codeSigning`.
+
+*   the x509v3 [Subject Key Identifier][SKI] extension `hash`,
+
+The certificate thus certifies the private key of the pair to make digital
+signatures, and the public key of the pair to sign code.
+
+-------------------------------------------------------------------------------
+
+The command
 
     create_certificate_for_key_pair … -? …
 
-Write a help message to the standard output.
+writes a help message to the standard output.
 
 Options
 -------
 
 *   `-s «type»:«value»`
 
-    Give the certificate the x509v3 "Subject Alternative Name" extension
-    `«type»:«value»`.  Call `create_certificate_for_key_pair -?` for details.
+    Give the certificate the x509v3 [Subject Alternative Name][SAN] extension
+    `«type»:«value»`, where the valid types for the type:value pair are
+    `dirName`, `DNS`, `email`, `IP`, `otherName`, `RID` and `URI`.
 
-    `create_certificate_for_key_pair` accepts at most one Subject Alternative Name.
+    `create_certificate_for_key_pair` currently accepts at most one Subject Alternative Name.
 
 *   `-x «days»`
 
     Expire the certificate `«days»` (default: 30) days after the day of
     creation.
 
-Notes
------
-
-The certificate has
-
-*   the x509v3 "Subject Key Identifier" extension `hash`.
-
-If the certificate is a root or intermediate certificate then the certificate
-has
-
-*   the x509v3 "Basic Constraints" extension `critical, CA:true,
-    pathlen:«length»`, and
-
-*   the x509v3 "Key Usage" extension `critical, keyCertSign, cRLSign`.
-
-If the certificate is a leaf certificate then the certificate has
-
-*   the x509v3 "Basic Constraints" extension `critical, CA:false`,
-
-*   the x509v3 "Key Usage" extension `critical, digitalSignature`, and
-
-*   the x509v3 "Extended Key Usage" extension `critical, codeSigning`.
-
-If the option `-s «type»:«value»` is used then the certificate has
-
-*   the x509v3 "Subject Alternative Name" extension `«type»:«value»`,
-
-where the valid types for the type-value pair `«type»:«value»` are
-
-*   `dirName`, `DNS`, `email`, `IP`, `otherName`, `RID` and `URI`.
-
-See the OpenSSL document [Subject Alternative Name][SAN] for details.
-
 References
 ----------
 
+*   [BC]: https://docs.openssl.org/master/man5/x509v3_config/#basic-constraints
+    [OpenSSL • master • man5 • `x509v3` • Basic Constraints][BC]
+
+*   [KU]: https://docs.openssl.org/master/man5/x509v3_config/#key-usage
+    [OpenSSL • master • man5 • `x509v3` • Key Usage][KU]
+
+*   [EKU]: https://docs.openssl.org/master/man5/x509v3_config/#extended-key-usage
+    [OpenSSL • master • man5 • `x509v3` • Extended Key Usage][EKU]
+
+*   [SKI]: https://docs.openssl.org/master/man5/x509v3_config/#subject-key-identifier
+    [OpenSSL • master • man5 • `x509v3` • Subject Key Identifier][SKI]
+
 *   [SAN]: https://docs.openssl.org/master/man5/x509v3_config/#subject-alternative-name
-    [OpenSSL Documentation • `x509v3_config` • Subject Alternative Name][SAN]
+    [OpenSSL • master • man5 • `x509v3` • Subject Alternative Name][SAN]
 
 Warning
 =======
