@@ -35,8 +35,23 @@ project's sources.  In order to change this document, edit the sources and call
 ${WARNING}
 -->
 
-This project contains shell scripts I am using to construct keys and (chains
-of) certificates for trying to sign OCI images with \`cosign\`.
+Introduction
+============
+
+The documentation for [\`cosign\`][CSO] states that one [can sign a container
+and attach an existing certificate and certificate chain to an image.][CSS]
+This project contains the shell scripts I use to create the keys and the
+certificates with which I explore and evaluate this possibility.
+
+References
+----------
+
+*   [CSO]: https://docs.sigstore.dev/cosign/signing/overview/
+    [Sigstore • Cosign • Signing • Overview][CSO]
+
+*   [CSS]: https://docs.sigstore.dev/cosign/signing/signing_with_containers/#sign-and-attach-a-certificate-and-certificate-chain
+    [Sigstore • Cosign • Signing • Sign and attach a certificate and
+    certificate chain][CSS]
 
 \`create_ecdsa_key_pair\`
 =======================
