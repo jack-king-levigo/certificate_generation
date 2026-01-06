@@ -137,21 +137,14 @@ or more bits.
 Usage
 -----
 
+The command
+
     create_rsa_pkcs8_key_pair [«bits»]
 
-Try to quietly create an RSA key pair in PKCS#8 format with `«bits»`
-(default: 4096) bits, and write it in PEM format to the standard output.
+tries to quietly write an RSA PKCS#8 key pair in PEM format to the standard
+output.  The key pair has
 
-    create_rsa_pkcs8_key_pair … -? …
-
-Write a help message to the standard output.
-
-Notes
------
-
-The key pair has
-
-*   PKCS#8 format with `«bits»` (default: 4096) bits,
+*   `«bits»` (default: 4096) bits,
 
 *   2 primes,
 
@@ -161,10 +154,21 @@ The key pair has
 
 *   no password.
 
+-------------------------------------------------------------------------------
+
+The command
+
+    create_rsa_pkcs8_key_pair … -? …
+
+writes a help message to the standard output.
+
+Notes
+-----
+
 `cosign` version 2.5.0 cannot import these keys.
 
-`cosign` version 3.0.3 can import these keys, but only with
-2048 or more bits.
+`cosign` version 3.0.3 can only import these keys with 2048
+or more bits.
 
 `create_certificate_for_key_pair`
 =================================
