@@ -22,8 +22,8 @@ References
     [Sigstore • Cosign • Signing • Sign and attach a certificate and
     certificate chain][CSS]
 
-`create_ecdsa_key_pair`
-=======================
+The `create_ecdsa_key_pair` Script
+==================================
 
 Usage
 -----
@@ -44,8 +44,6 @@ The key pair has
 
 The valid field sizes are 192, 224, 256, 384 and 521.
 
--------------------------------------------------------------------------------
-
 The command
 
     create_ecdsa_key_pair … -? …
@@ -60,8 +58,8 @@ Notes
 `cosign` version 3.0.3 can only import these keys with the field sizes
 256, 384 and 521.
 
-`create_ed25519_key_pair`
-=========================
+The `create_ed25519_key_pair` Script
+====================================
 
 Usage
 -----
@@ -77,8 +75,6 @@ pair.  The key pair has
 
 *   no password.
 
--------------------------------------------------------------------------------
-
 The command
 
     create_ed25519_key_pair … -? …
@@ -92,8 +88,8 @@ Notes
 
 `cosign` version 3.0.3 can import these keys.
 
-`create_rsa_pkcs1_key_pair`
-===========================
+The `create_rsa_pkcs1_key_pair` Script
+======================================
 
 Usage
 -----
@@ -115,8 +111,6 @@ pair.  The key pair has
 
 *   no password.
 
--------------------------------------------------------------------------------
-
 The command
 
     create_rsa_pkcs1_key_pair … -? …
@@ -131,8 +125,8 @@ Notes
 `cosign` version 3.0.3 can only import these keys with 2048
 or more bits.
 
-`create_rsa_pkcs8_key_pair`
-===========================
+The `create_rsa_pkcs8_key_pair` Script
+======================================
 
 Usage
 -----
@@ -154,8 +148,6 @@ pair.  The key pair has
 
 *   no password.
 
--------------------------------------------------------------------------------
-
 The command
 
     create_rsa_pkcs8_key_pair … -? …
@@ -170,8 +162,8 @@ Notes
 `cosign` version 3.0.3 can only import these keys with 2048
 or more bits.
 
-`create_certificate_for_key_pair`
-=================================
+The `create_certificate_for_key_pair` Script
+============================================
 
 Usage
 -----
@@ -196,8 +188,6 @@ sign keys and certificate revocation lists, and the maximum number of signing
 certificates that can appear in a chain beneath this certificate is
 `«length»`.
 
--------------------------------------------------------------------------------
-
 The command
 
     create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
@@ -220,8 +210,6 @@ sign keys and certificate revocation lists, and the maximum number of signing
 certificates that can appear in a chain beneath this certificate is
 `«length»`.
 
--------------------------------------------------------------------------------
-
 The command
 
     create_certificate_for_key_pair [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
@@ -242,8 +230,6 @@ The certificate has
 
 The certificate thus certifies the private key of the pair to make digital
 signatures, and the public key of the pair to sign code.
-
--------------------------------------------------------------------------------
 
 The command
 

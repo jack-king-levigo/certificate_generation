@@ -40,8 +40,6 @@ sign keys and certificate revocation lists, and the maximum number of signing
 certificates that can appear in a chain beneath this certificate is
 \`«length»\`.
 
--------------------------------------------------------------------------------
-
 The command
 
     ${SELF} [-s «type»:«value»] [-x «days»] «key» «length» «ca_key» «ca_cert»
@@ -64,8 +62,6 @@ sign keys and certificate revocation lists, and the maximum number of signing
 certificates that can appear in a chain beneath this certificate is
 \`«length»\`.
 
--------------------------------------------------------------------------------
-
 The command
 
     ${SELF} [-s «type»:«value»] [-x «days»] «key» «ca_key» «ca_cert»
@@ -86,8 +82,6 @@ The certificate has
 
 The certificate thus certifies the private key of the pair to make digital
 signatures, and the public key of the pair to sign code.
-
--------------------------------------------------------------------------------
 
 The command
 

@@ -34,8 +34,6 @@ The key pair has
 
 The valid field sizes are ${VALID_SIZES_AS_TEXT}.
 
--------------------------------------------------------------------------------
-
 The command
 
     ${SELF} … -? …

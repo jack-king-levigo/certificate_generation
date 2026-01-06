@@ -53,28 +53,28 @@ References
     [Sigstore • Cosign • Signing • Sign and attach a certificate and
     certificate chain][CSS]
 
-\`create_ecdsa_key_pair\`
-=======================
+The \`create_ecdsa_key_pair\` Script
+==================================
 
 $(./create_ecdsa_key_pair -?)
 
-\`create_ed25519_key_pair\`
-=========================
+The \`create_ed25519_key_pair\` Script
+====================================
 
 $(./create_ed25519_key_pair -?)
 
-\`create_rsa_pkcs1_key_pair\`
-===========================
+The \`create_rsa_pkcs1_key_pair\` Script
+======================================
 
 $(./create_rsa_pkcs1_key_pair -?)
 
-\`create_rsa_pkcs8_key_pair\`
-===========================
+The \`create_rsa_pkcs8_key_pair\` Script
+======================================
 
 $(./create_rsa_pkcs8_key_pair -?)
 
-\`create_certificate_for_key_pair\`
-=================================
+The \`create_certificate_for_key_pair\` Script
+============================================
 
 $(./create_certificate_for_key_pair -?)
 
