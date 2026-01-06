@@ -30,9 +30,16 @@ Usage
 
     create_ecdsa_key_pair [«size»]
 
-Try to quietly create an ECDSA key pair with field size `«size»` (default:
-521), and write it in PEM format to the standard output.  The valid field
-sizes are 192, 224, 256, 384 and 521.
+tries to quietly write an ECDSA key pair in PEM format to the standard output.
+The key pair has
+
+*   a NIST prime-curve elliptic function with field size `«size»`,
+
+*   no encryption, and
+
+*   no password.
+
+The valid field sizes are 192, 224, 256, 384 and 521 (default: 521).
 
     create_ecdsa_key_pair … -? …
 
@@ -41,19 +48,9 @@ Write a help message to the standard output.
 Notes
 -----
 
-The key pair has
-
-*   a NIST prime-curve elliptic function with field size `«size»` (default: 521),
-
-*   no encryption, and
-
-*   no password.
-
-The valid field sizes are 192, 224, 256, 384 and 521.
-
 `cosign` version 2.5.0 cannot import these keys.
 
-`cosign` version 3.0.3 can import these keys, but only with the field sizes
+`cosign` version 3.0.3 can only import these keys with the field sizes
 256, 384 and 521.
 
 `create_ed25519_key_pair`
