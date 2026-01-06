@@ -22,8 +22,8 @@ The command
 
     ${SELF} [«bits»]
 
-tries to quietly write an RSA PKCS#8 key pair in PEM format to the standard
-output.  The key pair has
+tries to quietly write to the standard output in PEM format an RSA PKCS#8 key
+pair.  The key pair has
 
 *   \`«bits»\` (default: ${BITS}) bits,
 

@@ -22,7 +22,7 @@ The command
 
     ${SELF} [«size»]
 
-tries to quietly write an ECDSA key pair in PEM format to the standard output.
+tries to quietly write to the standard output in PEM format an ECDSA key pair.
 The key pair has
 
 *   a NIST prime-curve elliptic function with field size \`«size»\` (default:

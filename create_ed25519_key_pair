@@ -22,8 +22,8 @@ The command
 
     ${SELF}
 
-tries to quietly write an ED25519 key pair in PEM format to the standard
-output.  The key pair has
+tries to quietly write to the standard output in PEM format an ED25519 key
+pair.  The key pair has
 
 *   no encryption, and
 

@@ -32,7 +32,7 @@ The command
 
     create_ecdsa_key_pair [«size»]
 
-tries to quietly write an ECDSA key pair in PEM format to the standard output.
+tries to quietly write to the standard output in PEM format an ECDSA key pair.
 The key pair has
 
 *   a NIST prime-curve elliptic function with field size `«size»` (default:
@@ -70,8 +70,8 @@ The command
 
     create_ed25519_key_pair
 
-tries to quietly write an ED25519 key pair in PEM format to the standard
-output.  The key pair has
+tries to quietly write to the standard output in PEM format an ED25519 key
+pair.  The key pair has
 
 *   no encryption, and
 
@@ -102,8 +102,8 @@ The command
 
     create_rsa_pkcs1_key_pair [«bits»]
 
-tries to quietly write an RSA PKCS#1 key pair in PEM format to the standard
-output.  The key pair has
+tries to quietly write to the standard output in PEM format an RSA PKCS#1 key
+pair.  The key pair has
 
 *   `«bits»` (default: 4096) bits,
 
@@ -141,8 +141,8 @@ The command
 
     create_rsa_pkcs8_key_pair [«bits»]
 
-tries to quietly write an RSA PKCS#8 key pair in PEM format to the standard
-output.  The key pair has
+tries to quietly write to the standard output in PEM format an RSA PKCS#8 key
+pair.  The key pair has
 
 *   `«bits»` (default: 4096) bits,
 
